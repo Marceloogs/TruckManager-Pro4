@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gestão de Frota</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Frota">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#f3f4f7" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#090e18" media="(prefers-color-scheme:dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f7;--card:#fff;--ink:#12233f;--mut:#63708a;--line:#e5e8ef;--fill:#ebeef4;--glass:#f3f4f7e6;--brand:#12233f;--on:#fff;--sign:#ffb000;--ok:#11834f;--bad:#c9342c;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#090e18;--card:#121a2a;--ink:#eef2f9;--mut:#93a0b8;--line:#253049;--fill:#1d273c;--glass:#090e18e6;--brand:#ffb000;--on:#12233f;--ok:#45c985;--bad:#ff6b61;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.35 Barlow,-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,main{max-width:640px;margin:auto}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.logo{position:relative;flex:none;width:38px;height:38px;border-radius:11px;background:#12233f;border:1px solid var(--line);color:#fff;display:grid;place-content:center;padding-bottom:5px;font-weight:700;font-size:15px}
+.logo:after{content:"";position:absolute;left:8px;right:8px;bottom:6px;height:3px;background:repeating-linear-gradient(90deg,#ffb000 0 5px,transparent 5px 8px)}
+h1,h2{margin:0;font-weight:700;line-height:1.15}h1{font-size:1.2rem;margin-right:auto}h2{font-size:1.15rem;margin:18px 0 10px}.card>h2:first-child{margin-top:0}
+.big{font-size:2.6rem;font-weight:700;line-height:1.1;margin:2px 0 12px}
+#plate{background:#fff;color:#111;border:1.5px solid #222;border-top:7px solid #0a3d91;border-radius:6px;padding:0 8px;font-weight:700;letter-spacing:.06em}#plate:empty{display:none}
+#out{min-height:34px;padding:4px 10px;font-size:.85rem}
+main{padding:6px max(14px,env(safe-area-inset-right)) calc(112px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+nav{position:fixed;z-index:5;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:620px;margin:auto;display:grid;grid-template-columns:repeat(6,1fr);padding:6px 4px;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px #0002}nav:empty{display:none}
+button,input,select{font:inherit;color:inherit}
+button{min-height:46px;border:0;border-radius:12px;padding:8px 14px;background:var(--fill);font-size:16px;font-weight:600;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:active{transform:scale(.97)}button:focus-visible{outline:3px solid var(--sign)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;padding:0;background:none;color:var(--mut);font-size:.68rem}
+nav svg{width:42px;height:28px;padding:3px 0;border-radius:14px}nav .on{color:var(--ink)}nav .on svg{background:var(--sign);color:#12233f}
+.p{background:var(--brand);color:var(--on)}.wide{width:100%;margin-top:8px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
+.hero{position:relative;background:#12233f;color:#fff;border-radius:24px;padding:20px 20px 30px;margin-bottom:12px}
+.hero:after{content:"";position:absolute;left:20px;right:20px;bottom:12px;height:4px;background:repeating-linear-gradient(90deg,#ffb000 0 20px,transparent 20px 32px)}
+.hero h2{font-size:1.5rem;margin:0}.hero p{margin:0 0 16px}.hero .mut{color:#b3bfd6}.hero .bad{color:#ff8a80}
+.stats{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;border-top:1px solid #fff2;padding-top:12px}.stats span{display:block;font-size:.8rem}.cta{background:#ffb000;color:#12233f;margin-top:12px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.quick button{min-height:54px}.quick button:not(.p){background:var(--card)}
+.hero+.quick button{display:flex;align-items:center;gap:10px;text-align:left;min-height:64px;padding:8px 10px;line-height:1.15}
+.hero+.quick svg{flex:none;width:38px;height:38px;padding:8px;border-radius:11px;background:var(--fill)}
+.quick button.side{background:var(--fill)}
+.tabs{display:flex;gap:4px;background:var(--fill);padding:4px;border-radius:15px;margin-bottom:12px}
+.tabs button{flex:1;min-width:0;min-height:38px;padding:4px 2px;font-size:.9rem;background:none;color:var(--mut)}
+.tabs .on{background:var(--brand);color:var(--on)}.tabs:has(>:nth-child(6)){display:grid;grid-template-columns:repeat(3,1fr)}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
+label{display:grid;gap:5px;align-content:end;min-width:0;font-size:.88rem;color:var(--mut)}
+input,select{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px;text-align:left}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:right 17px top 21px,right 12px top 21px;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+input::-webkit-date-and-time-value{text-align:left;margin:0}
+input:focus,select:focus{outline:0;border-color:var(--sign);box-shadow:0 0 0 3px #ffb00040}
+input[type=file]{font-size:13px;padding:12px 8px}
+form .p{grid-column:1/-1;min-height:52px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.row:last-child,.row:has(+.bar){border:0}.row span{color:var(--mut)}.row b{text-align:right;overflow-wrap:normal}
+.ok{color:var(--ok)}.bad,.row b.bad{color:var(--bad)}.mut{color:var(--mut);font-size:.9rem}
+.bar{height:6px;background:var(--fill);border-radius:6px;overflow:hidden;margin-bottom:8px}.bar i{display:block;height:100%;background:var(--ok);border-radius:6px}
+label:has(+.saved),label:has([type=file]){grid-column:1/-1}.saved{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:end}.saved>button{min-height:48px}
+.chips{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;margin-bottom:6px}.chips button{flex:none;min-height:36px;white-space:nowrap;border-radius:18px;font-size:.9rem}
+.axle{position:relative;display:flex;justify-content:center;gap:4px;margin:6px 0 16px}
+.axle:before{content:"";position:absolute;top:calc(50% - 4px);left:14%;right:14%;height:8px;background:var(--line)}
+.axle button{position:relative;width:calc((100% - 34px)/4);max-width:72px;min-height:92px;padding:3px;font-size:.75rem;line-height:1.2;overflow:hidden;border:2px dashed var(--mut);background:var(--card)}
+.axle button.has{border:0;border-top:5px solid var(--sign);color:#fff;background:repeating-linear-gradient(#1b2a45 0 9px,#2a3b5c 9px 12px)}
+.axle button:nth-child(3):nth-last-child(2){margin-left:22px}.axle button:nth-child(2):last-child{margin-left:30%}
+img{max-width:90px;border-radius:10px}summary{cursor:pointer;line-height:1.5}
+body:after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(76px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 65%);z-index:4;pointer-events:none}
+dialog{width:100%;max-width:min(640px,100%);max-height:90dvh;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;padding:10px 16px calc(24px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);overscroll-behavior:contain}
+dialog::backdrop{background:#0009}dialog[open]{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40%)}}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}button:active{transform:none}}
+.top{display:flex;justify-content:flex-end}.print{display:none}
+#msg{position:fixed;left:16px;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));background:#12233f;color:#fff;border-left:5px solid #ffb000;padding:14px;border-radius:12px;z-index:9}#msg:empty{display:none}
+@media print{:root{--bg:#fff;--card:#fff;--ink:#000;--mut:#444;--line:#ccc}header{position:static}nav,button,form,.tabs,.logo{display:none!important}.print{display:block}.one details:not(.only){display:none}body:after{display:none}}
+.tabs>:nth-child(8){grid-column:span 2}.chips.wrap{flex-wrap:wrap;margin-bottom:12px}.row{break-inside:avoid}label:has(textarea){grid-column:1/-1}textarea{width:100%;min-height:96px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}textarea:focus{outline:0;border-color:var(--sign)}
+.busca{margin-top:16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;margin-bottom:16px}.grid>:first-child{grid-column:1/-1}
+@media print{.busca{display:none}.so-busca main>:not(.busca){display:none}.so-busca .busca{display:block}.so-busca .campos{display:none}}
+.link{display:flex;justify-content:center;align-items:center;min-height:48px;border-radius:12px;background:var(--fill);color:var(--ink);font-weight:600;text-decoration:none}
+.plot{width:100%;height:auto;stroke-width:2}.plot text{fill:var(--mut);stroke:none;font-size:10px}
+.stack form{grid-template-columns:minmax(0,1fr)}label:has([name=driverName]),label:has([name=email]){grid-column:1/-1}
+</style></head><body>
+<header><span class="logo" aria-hidden="true">BM</span><h1>Becker e Mendonça</h1><b id="plate"></b><button id="out" data-a="logout" hidden>Sair</button></header>
+<main></main><nav></nav><dialog></dialog><div id="msg"></div>
+<script src="config.js"></script>
+<script>
+const SB_URL=window.SB_URL||'',SB_KEY=window.SB_KEY||'';
+let sb,session,logged,ready,timer;
+const $=s=>document.querySelector(s);
+const DEF={user:null,all_users:[],trips:[],misc_expenses:[],tires:[],retired_tires:[],filters:{},axle_services:[],engine_parts:[],config:{tol:5,tare:19600,emptyKml:3.5,k:.5},cities:[],companies:[],stations:['Posto Graal','Posto Ipiranga','Posto Shell'].map((name,i)=>({id:''+i,name}))};
+const S={};
+for(const k in DEF){try{S[k]=JSON.parse(localStorage.getItem('truck_'+k))??structuredClone(DEF[k])}catch{S[k]=structuredClone(DEF[k])}}
+S.user=S.user||S.all_users[0]||{id:'1',driverName:'',plate:'',companyName:'Becker e Mendonça'};
+const FIL=[['racorFilter','Filtro Racor',10000],['engineOil','Óleo do motor e filtro',20000],['airFilter','Filtro de ar',40000],['apsFilter','Filtro APS',50000],['gearboxOil','Óleo do câmbio',80000],['diffOil','Óleo do diferencial',80000],['battery','Bateria (rodízio e limpeza)',4]];
+function defaults(){for(const[k,,t]of FIL)S.filters[k]={installKm:0,installDate:'',history:[],threshold:t,...S.filters[k]};}
+defaults();
+const four=(p,a,b)=>[`${p} LE ${a}`,`${p} LE ${b}`,`${p} LD ${b}`,`${p} LD ${a}`];
+const AXLES=[['Eixo dianteiro',['LE Diant','LD Diant']],['Tração',four('Tração','Fora','Dentro')],['Truck',four('Truck','Fora','Dentro')],['Carreta, 1º eixo',four('C1','F','D')],['Carreta, eixo do meio',four('C2','F','D')],['Carreta, último eixo',four('C3','F','D')],['Estepes',['Estepe 1','Estepe 2']]];
+
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=v=>(+v||0).toLocaleString('pt-BR',{maximumFractionDigits:2});
+const today=()=>new Date().toLocaleDateString('sv');
+const dt=d=>d?new Date(d+'T12:00').toLocaleDateString('pt-BR'):'sem data';
+const sum=(a,f)=>(a||[]).reduce((s,x)=>s+(+f(x)||0),0);
+const uid=()=>Date.now().toString();
+const row=(a,b,c='')=>`<div class="row"><span>${a}</span><b class="${c}">${b}</b></div>`;
+const pic=s=>/^data:image\//.test(s||'')?`<img src="${esc(s)}" alt="Foto">`:'';
+const btn=(a,v,t,c='')=>`<button type="button" class="${c}" data-a="${a}" data-v="${esc(v)}">${t}</button>`;
+const tabs=(a,list,on)=>`<div class="tabs">${list.map((n,i)=>btn(a,i,n,i==on?'on':'')).join('')}</div>`;
+const MSG=$('#msg');
+function toast(t){const m=MSG,d=$('dialog');(d.open?d:document.body).append(m);m.textContent=t;clearTimeout(m.t);m.t=setTimeout(()=>m.textContent='',4000)}
+function save(){clearTimeout(timer);timer=setTimeout(push,1500);try{for(const k in S)localStorage.setItem('truck_'+k,JSON.stringify(S[k]))}catch{toast('Não foi possível salvar neste aparelho. Exporte um backup.')}}
+async function shrink(file){const b=await createImageBitmap(file),s=Math.min(1,800/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)}
+
+// campos: [chave, rótulo, tipo, opções]
+const dec=v=>{let s=v.replace(/[^\d.,]/g,'');if(s.includes(',')||/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'').replace(',','.');return +s||0};
+const cents=v=>+v.replace(/\D/g,'')/100;
+const read=(f,fields)=>Object.fromEntries(fields.filter(x=>x[2]!=='file').map(([k,,t])=>{const v=f.elements[k].value;return[k,t==='money'?cents(v):t==='number'?dec(v):t==='password'?v:v.trim()]}));
+function form(el,fields,val,label,done){
+  const f=document.createElement('form'),cur={};
+  f.innerHTML=fields.map(([k,l,t='text',o])=>{const v=val[k]??'',m=t==='money',n=t==='number';
+    if(t==='file')cur[k]=v;
+    if(t==='saved')return `<div class="saved"><label>${l}<input name="${k}" value="${esc(v)}" autocomplete="off"></label><button type="button" data-save="${o}">Salvar</button><div class="chips"></div></div>`;
+    const inp=o?`<select name="${k}">${o.map(x=>`<option value="${esc(x)}" ${x==v?'selected':''}>${esc(x||'Selecione')}</option>`).join('')}</select>`
+    :t==='textarea'?`<textarea name="${k}">${esc(v)}</textarea>`
+    :t==='file'?`<input name="${k}" type="file" accept="image/*">${v?`<span>${pic(v)} <button type="button" data-rm="${k}">Remover foto</button></span>`:''}`
+    :`<input name="${k}" type="${m||n?'text':t}" ${m?'inputmode="numeric" data-money="1" placeholder="R$ 0,00"':n?'inputmode="decimal" placeholder="0"':''} value="${esc(m?(v?brl(v):''):n?(v?String(v).replace('.',','):''):v)}">`;
+    return `<label>${l}${inp}</label>`}).join('')+`<button type="button" class="p">${label}</button>`;
+  f.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{cur[b.dataset.rm]='';b.parentElement.remove()});
+  const boxes=f.querySelectorAll('.saved');
+  boxes.forEach(el=>{
+    const inp=el.querySelector('input'),b=el.querySelector('[data-save]'),box=el.querySelector('.chips'),list=b.dataset.save;
+    const find=()=>S[list].find(x=>x.name.toLowerCase()===inp.value.trim().toLowerCase());
+    el.paint=()=>{const q=inp.value.trim().toLowerCase(),hit=find();b.textContent=hit?'Excluir':'Salvar';
+      box.innerHTML=[...S[list]].reverse().filter(x=>hit||x.name.toLowerCase().includes(q)).slice(0,8).map(x=>`<button type="button">${esc(x.name)}</button>`).join('')};
+    box.onclick=e=>{const c=e.target.closest('button');if(c){inp.value=c.textContent;el.paint();inp.dispatchEvent(new Event('input',{bubbles:true}))}};
+    b.onclick=()=>{const name=inp.value.trim(),hit=find();if(!name)return toast('Escreva o nome antes de salvar.');
+      if(hit)S[list]=S[list].filter(x=>x!==hit);else S[list].push({id:uid(),name});
+      save();boxes.forEach(x=>x.paint());toast(hit?'Removido da lista.':'Nome salvo.')};
+    inp.addEventListener('input',el.paint);el.paint();
+  });
+  // sem envio nativo: funciona também onde o navegador bloqueia formulários
+  const go=async()=>{const r=read(f,fields);
+    for(const[k,,t]of fields)if(t==='file'){const file=f.elements[k].files[0];r[k]=file?await shrink(file):cur[k]}
+    done(r)};
+  f.querySelector('.p').onclick=go;
+  f.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();go()}};
+  f.read=()=>read(f,fields);
+  el.append(f);return f;
+}
+function section(el,title,...args){el.insertAdjacentHTML('beforeend',`<h2>${title}</h2>`);return form(el,...args)}
+function dialog(html){const d=$('dialog');d.innerHTML=`<div class="top">${btn('close','','Fechar')}</div>`+html;if(!d.open)d.showModal();d.scrollTop=0;return d}
+
+// Regras de cálculo
+function calc(t){
+  const L=freights(t),x=t.expenses||{};
+  const freight=sum(L,l=>l.value),com=(freight+sum(L,l=>l.tollTag))*.13;
+  const adv=sum(L,l=>(+l.advance||0)+(+l.advanceDiesel||0)+(+l.advanceMaintenance||0));
+  const diesel=sum(t.diesel,d=>d.totalCost),liters=sum(t.diesel,d=>d.litersDiesel),arla=sum(t.diesel,d=>d.litersArla);
+  const exp=sum(t.miscExpenses,e=>e.value)+sum(['tireShop','binding','unloading','tip','wash','cashToll','othersValue'],k=>x[k]);
+  const billed=sum((t.diesel||[]).filter(d=>['PIX','Nota Assinada'].includes(d.payment)),d=>d.totalCost);
+  const km=Math.max(0,(+t.endKm||0)-(+t.outbound.startKm||0));
+  return{freight,com,diesel,liters,arla,exp,adv,km,net:freight-com-diesel-exp,billed,hand:adv-(diesel-billed)-exp};
+}
+const odo=()=>Math.round(Math.max(0,+S.user.truckCurrentKm||0,+S.user.truckInitialKm||0,...S.trips.filter(t=>t.plate===S.user.plate).flatMap(t=>[+t.endKm||0,+t.outbound.startKm||0,...(t.diesel||[]).map(d=>+d.arrivalKm||0)])));
+const freights=t=>t.legs?.length?t.legs:[t.outbound,t.inbound].filter(Boolean);
+const legName=(l,i)=>esc(l.title||(i===0?'Ida':i===1?'Volta':`Trecho ${i+1}`));
+const weight=t=>sum(freights(t),l=>l.weightTons);
+const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+// peso carregado no abastecimento: vem do frete escolhido em "Carga neste trecho"
+const loadOf=(t,d)=>{if(d.load==='Vazio')return 0;const L=freights(t),i=L.findIndex((l,i)=>legName(l,i)===(d.load||'Ida'));return +L[Math.max(0,i)]?.weightTons||0};
+const legs=t=>(t.diesel||[]).map((d,i,a)=>{const from=i?a[i-1].station:t.outbound.loadingCity||'Saída',start=+(i?a[i-1].arrivalKm:t.outbound.startKm)||0;
+  return{name:`${from} → ${d.station}`,key:norm(from)+'>'+norm(d.station),d,km:start&&d.arrivalKm>start?d.arrivalKm-start:0,w:loadOf(t,d),empty:d.load==='Vazio'}});
+const tons=w=>num(w>=100?w/1000:w)+' t';
+// Consumo inteligente: C = B + F x P, por trecho e sentido. Nada é gravado: tudo é recalculado do histórico.
+const when=h=>(h.outbound.date||'')+h.id;
+const med=a=>{const v=[...a].sort((x,y)=>x-y),m=v.length>>1;return v.length%2?v[m]:(v[m-1]+v[m])/2};
+const avg=a=>a.length?sum(a,x=>x)/a.length:0;
+function observations(){
+  const seen=new Set();
+  return [...S.trips].sort((a,b)=>when(a).localeCompare(when(b))).flatMap(t=>{let partial=false;
+    return legs(t).map(x=>{const L=+x.d.litersDiesel||0,P=x.empty?0:x.w>=100?x.w/1000:x.w,full=x.d.full!=='Não';
+      const dup=[t.plate,x.key,t.outbound.date,L,x.d.arrivalKm].join('|');
+      const why=!L||!x.km?'faltam litros ou KM':!x.empty&&!P?'falta o peso':!full||partial?'tanque não completado':seen.has(dup)?'lançamento duplicado':x.km/L<1||x.km/L>6?'média fora do possível':'';
+      partial=!full;seen.add(dup);
+      return{trip:t.id,key:x.key,name:x.name,plate:t.plate,driver:t.driverName,date:t.outbound.date,when:when(t),km:x.km,P,L,why,done:t.status==='completed'}})});
+}
+// pré-ajuste robusto para separar viagens atípicas, depois regressão linear (mínimos quadrados)
+function fit(list){
+  if(list.length<5)return null;
+  const D=med(list.map(o=>o.km)),use=list.filter(o=>Math.abs(o.km-D)<=D*.15),pts=use.map(o=>[o.P,o.L*D/o.km]);
+  if(pts.length<5||Math.max(...pts.map(p=>p[0]))-Math.min(...pts.map(p=>p[0]))<3)return null;
+  const slopes=[];pts.forEach((a,i)=>pts.slice(i+1).forEach(b=>{if(Math.abs(b[0]-a[0])>.5)slopes.push((b[1]-a[1])/(b[0]-a[0]))}));
+  const f0=med(slopes),b0=med(pts.map(p=>p[1]-f0*p[0])),mad=med(pts.map(p=>Math.abs(p[1]-b0-f0*p[0])));
+  const good=pts.filter(p=>Math.abs(p[1]-b0-f0*p[0])<=Math.max(4.5*mad,(b0+f0*p[0])*.08));
+  const mx=avg(good.map(p=>p[0])),my=avg(good.map(p=>p[1]));
+  const F=sum(good,p=>(p[0]-mx)*(p[1]-my))/sum(good,p=>(p[0]-mx)**2),B=my-F*mx;
+  if(good.length<5||!(F>=0)||!(B>0))return null;
+  const err=avg(good.map(p=>Math.abs(p[1]-B-F*p[0])/p[1]))*100;
+  let level=good.length>=20?2:good.length>=10?1:0;if(err>8&&level)level--;
+  return{B,F,D,n:good.length,out:list.length-good.length,err,conf:['estimativa preliminar','confiável','alta confiança'][level],last:use[use.length-1].date};
+}
+// só viagens finalizadas e anteriores, para o resultado de uma viagem não mudar depois
+function expected(o,all){
+  const past=all.filter(p=>!p.why&&p.done&&p.when<o.when);
+  let m=fit(past.filter(p=>p.key===o.key&&p.plate===o.plate)),src='Modelo do trecho';
+  if(!m){m=fit(past.filter(p=>p.key===o.key));src='Trecho, referência geral da frota'}
+  if(m)return{L:(m.B+m.F*o.P)*o.km/m.D,src,m};
+  m=fit(past.filter(p=>p.plate===o.plate).map(p=>({...p,L:p.L*100/p.km,km:100})));
+  if(m)return{L:(m.B+m.F*o.P)*o.km/100,src:'Estimativa do caminhão com todos os trechos',m};
+  const c=S.config;return{L:o.km*(1+c.k*o.P*1000/c.tare)/c.emptyKml,src:'Referência provisória pela fórmula do Cadastro (faltam dados reais)',m:null};
+}
+function verdict(real,exp){const p=(real-exp)/exp*100,tol=S.config.tol||5;return p>tol?['Acima do esperado (excesso)','bad',p]:p<-tol?['Abaixo do esperado (economia)','ok',p]:['Dentro da referência','',p]}
+const signed=v=>(v>0?'+':'')+num(v);
+function segments(t){
+  const all=observations();
+  return all.filter(o=>o.trip===t.id).map(o=>{
+    const head=`<p><b>${esc(o.name)}</b></p>`+row('Peso transportado',o.why==='falta o peso'?'não informado':num(o.P)+' t')+row('Diesel consumido',num(o.L)+' L');
+    if(o.why)return head+row('Análise','não calculada: '+o.why,'bad');
+    const e=expected(o,all),[label,color,p]=verdict(o.L,e.L);
+    return head+row('Diesel esperado',num(e.L)+' L')+row('Diferença',`${signed(o.L-e.L)} L (${signed(p)}%)`,color)+row('Classificação',label,color)+`<p class="mut">${e.src}${e.m?`, ${e.m.n} viagens, ${e.m.conf}`:''}.</p>`;
+  }).join('')||'<p class="mut">Nenhum trecho registrado.</p>';
+}
+function plot(title,series,label){
+  const all=series.flatMap(v=>v.pts);if(all.length<2)return '';
+  const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys)*.95,y1=Math.max(...ys)*1.05;
+  const X=v=>40+(v-x0)/(x1-x0||1)*270,Y=v=>150-(v-y0)/(y1-y0||1)*138;
+  return `<h2>${title}</h2><svg class="plot" viewBox="0 0 320 172">${series.map(v=>v.line?`<polyline points="${v.pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" style="stroke:${v.c}"/>`:v.pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" style="fill:${v.c};stroke:none"/>`).join('')).join('')}<text x="0" y="12">${num(y1)}</text><text x="0" y="150">${num(y0)}</text><text x="175" y="170" text-anchor="middle">${label}</text></svg>`;
+}
+let rtab=0;const flt={plate:'',driver:'',key:''};
+function consumptionView(){
+  const all=observations(),list=all.filter(o=>(!flt.plate||o.plate===flt.plate)&&(!flt.driver||o.driver===flt.driver)&&(!flt.key||o.key===flt.key)&&(period==='Tudo'||inPeriod(o.date)));
+  const res=list.filter(o=>!o.why).map(o=>({o,e:expected(o,all)})),real=res.filter(r=>r.e.m),exp=sum(real,r=>r.e.L),used=sum(real,r=>r.o.L);
+  const opt=(k,label,pairs)=>`<label>${label}<select data-f="${k}"><option value="">Todos</option>${pairs.map(([v,n])=>`<option value="${esc(v)}" ${flt[k]===v?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
+  const uniq=k=>[...new Set(all.map(o=>o[k]).filter(Boolean))].map(v=>[v,v]),keys=[...new Map(all.map(o=>[o.key,o.name]))];
+  let h=`<div class="card"><div class="grid">${opt('key','Trecho e sentido',keys)}${opt('plate','Veículo',uniq('plate'))}${opt('driver','Motorista',uniq('driver'))}</div>${row('Trechos rodados analisados',res.length)}${row('Peso médio',num(avg(res.map(r=>r.o.P)))+' t')}${row('Comparados com modelo real',real.length)}`
+    +(real.length?row('Consumo médio real',num(used/real.length)+' L')+row('Consumo médio esperado',num(exp/real.length)+' L')+row('Litros economizados',num(sum(real,r=>Math.max(0,r.e.L-r.o.L)))+' L','ok')+row('Litros excedentes',num(sum(real,r=>Math.max(0,r.o.L-r.e.L)))+' L','bad')+row('Desvio',signed((used-exp)/exp*100)+'%'):'<p class="mut">Ainda não há histórico suficiente para comparar.</p>')
+    +[...new Set(list.map(o=>o.why).filter(Boolean))].map(w=>row('Ignorados: '+w,list.filter(o=>o.why===w).length)).join('')+'</div>';
+  for(const[key,name] of keys.filter(k=>list.some(o=>o.key===k[0]))){
+    const data=all.filter(o=>o.key===key&&!o.why&&o.done&&(!flt.plate||o.plate===flt.plate)),m=fit(data);
+    h+=`<div class="card"><h2>${esc(name)}</h2>`+(data.length?row('Distância típica',num(med(data.map(o=>o.km)))+' km'):'')
+      +(m?row('Consumo-base (vazio)',num(m.B)+' L')+row('Adicional por tonelada',num(m.F)+' L')+row('Viagens usadas',`${m.n} (${m.out} atípicas fora)`)+row('Erro médio',num(m.err)+'%')+row('Confiabilidade',m.conf)+row('Atualizado em',dt(m.last))
+         :`<p class="mut">Dados insuficientes: ${data.length} viagens disponíveis. São necessárias 5, com pelo menos 3 t de diferença de peso.</p>`);
+    if(flt.key){
+      const mine=real.filter(r=>r.o.key===key),pts=data.map(o=>[o.P,m?o.L*m.D/o.km:o.L]),top=Math.max(0,...data.map(o=>o.P));
+      h+=plot('Consumo conforme o peso',[{pts,c:'var(--ink)'},...(m?[{line:1,c:'var(--sign)',pts:[[0,m.B],[top,m.B+m.F*top]]}]:[])],'toneladas (amarelo: modelo)')
+        +plot('Real e esperado',[{pts:mine.map((r,i)=>[i,r.o.L]),c:'var(--ink)'},{line:1,c:'var(--sign)',pts:mine.map((r,i)=>[i,r.e.L])}],'viagens em ordem (amarelo: esperado)')
+        +plot('Evolução do adicional por tonelada',[{line:1,c:'var(--blue,var(--sign))',pts:data.map((o,i)=>fit(data.slice(0,i+1))).filter(Boolean).map((v,i)=>[i,v.F])}],'a cada nova viagem');
+    }
+    h+='</div>';
+  }
+  return h+(flt.key?'':'<p class="mut">Escolha um trecho para ver os gráficos.</p>')+btn('print','','Gerar PDF ou imprimir','p wide');
+}
+function health([k,name]){
+  const f=S.filters[k],bat=k==='battery',has=f.installDate||f.installKm;let used=Math.max(0,odo()-f.installKm);
+  if(bat){const a=new Date((f.installDate||today())+'T12:00'),n=new Date();used=Math.max(0,(n.getFullYear()-a.getFullYear())*12+n.getMonth()-a.getMonth())}
+  const p=has&&f.threshold?Math.min(100,used/f.threshold*100):0,color=p>=100?'bad':p>=80?'sign':'ok';
+  return row(name,has?`${num(used)} de ${num(f.threshold)} ${bat?'meses':'km'}`:'sem registro',p>=100?'bad':'')+`<div class="bar"><i style="width:${p}%;background:var(--${color})"></i></div>`;
+}
+const ran=(t,end=odo())=>sum((t.positionHistory||[]).filter(s=>!/estepe/i.test(s.position)),s=>Math.max(0,(s.endKm||end)-s.startKm));
+function age(a,b){const x=new Date(a+'T12:00'),y=new Date((b||today())+'T12:00');let m=(y.getFullYear()-x.getFullYear())*12+y.getMonth()-x.getMonth(),d=y.getDate()-x.getDate();if(d<0){m--;d+=new Date(y.getFullYear(),y.getMonth(),0).getDate()}return `${m} meses e ${d} dias`}
+const tireInfo=(t,km,end)=>pic(t.photo)+row('Marca e código',esc(t.brand+' / '+t.tireCode))+row('Condição',esc(t.condition))+row('Instalação',`${dt(t.date)}, ${num(t.installationKm)} km`)+row('Rodados',num(km)+' km')+row('Tempo de uso',age(t.date,end))
+  +(t.positionHistory||[]).map(s=>row(esc(s.position),`${dt(s.date)}: ${num(s.startKm)} até ${s.endKm?num(s.endKm)+' km':'hoje'}`)).join('')
+  +(t.events||[]).map(e=>row(`${dt(e.date)}, ${num(e.km)} km: ${esc(e.description)}`,pic(e.photo)+(end?'':btn('delEvent',t.position+':'+e.id,'Excluir')))).join('');
+
+let tab=S.user.plate?'home':'profile',step=0,sub=0,editId=null,period='Mês';
+let legIx=0;
+const CAT={brake:'Freios',bearing:'Rolamentos',suspension:'Suspensão'};
+const AX=[['cav_diant','Eixo dianteiro'],['cav_tracao','Tração'],['cav_truck','Truck'],['carreta_eixo1','Carreta, 1º eixo'],['carreta_eixo2','Carreta, 2º eixo (meio)'],['carreta_eixo3','Carreta, 3º eixo (último)']];
+const posName=p=>`${AX.find(a=>a[0]===p.slice(0,-3))?.[1]}, lado ${p.endsWith('le')?'esquerdo':'direito'}`;
+const byNew=(a,b)=>b.date.localeCompare(a.date)||b.km-a.km;
+const axleItem=r=>`<div class="row"><span><b>${dt(r.date)}, ${num(r.km)} km</b><br>${esc(r.workshop)}. ${esc(r.description)}${r.serviceType==='lubrificacao_graxa'?' (lubrificação e graxa)':''}<br>Peça anterior: ${r.durationKm>0?`durou ${num(r.durationKm)} km${r.durationDays?` em ${r.durationDays} dias`:''}`:'sem registro'}</span>${pic(r.photo)}</div>`;
+function axleView(m,cat){
+  const list=S.axle_services.filter(r=>r.category===cat).sort(byNew);
+  m.innerHTML+=AX.map(([k,n])=>`<div class="card"><h2>${n}</h2><div class="quick">${['le','ld'].map(side=>{const last=list.find(r=>r.position===`${k}_${side}`);
+    return btn('axle',`${cat}:${k}_${side}`,`${side==='le'?'Esquerdo':'Direito'}<br><small>${last?`${dt(last.date)}<br>${num(last.km)} km`:'sem registro'}</small>`,'side')}).join('')}</div></div>`).join('')
+    +btn('print','','Imprimir relatório','wide')+`<div class="print"><h2>${CAT[cat]}, placa ${esc(S.user.plate)}, ${dt(today())}</h2>${list.map(r=>`<h2>${posName(r.position)}</h2>${axleItem(r)}`).join('')}</div>`;
+}
+const MOTOR={belt:'Correia do motor',pulleyTop:'Polia louca de cima',pulleyBottom:'Polia louca de baixo',tensioner:'Esticador da correia',waterPump:"Bomba d'água",alternator:'Alternador',acCompressor:'Compressor do ar-condicionado',starter:'Motor de partida'};
+function motorView(m){
+  const km=odo();
+  m.innerHTML+=`<p class="mut">Uso calculado com o KM atual do caminhão: ${num(km)} km</p>`+Object.entries(MOTOR).map(([k,n])=>{
+    const log=S.engine_parts.filter(r=>r.part===k).sort(byNew),now=log[0];
+    return `<div class="card"><h2>${n}</h2>${now?row('Instalado em',dt(now.date))+row('KM na instalação',num(now.km)+' km')+row('KM de uso',num(Math.max(0,km-now.km))+' km')+(now.condition?row('Condição',esc(now.condition)):'')+(now.description?row('Descrição',esc(now.description)):''):'<p class="mut">Sem registro.</p>'}${btn('part',k,'Registrar troca ou reparo','p wide')}${now?`<details><summary>Histórico</summary>${log.map((r,i)=>row(`${dt(r.date)}, ${num(r.km)} km${r.condition?', '+esc(r.condition):''}${r.description?'<br>'+esc(r.description):''}${i?`<br>durou ${num(Math.max(0,log[i-1].km-r.km))} km`:''}`,btn('delPart',r.id,'Excluir'))).join('')}</details>`:''}</div>`}).join('')+btn('print','','Imprimir relatório','wide');
+}
+let hcat=0,pdfTag;
+const CATS=['Todas','Pneus','Óleos e filtros','Freios','Rolamentos','Suspensão','Motor'];
+function shopLog(){
+  const L=[],add=(date,km,c,title,text='')=>{if(date||km)L.push({date:date||'',km:+km||0,c,title,text})};
+  [...S.tires,...S.retired_tires].forEach(t=>{const n=`${t.brand} ${t.tireCode}`,h=t.positionHistory||[];
+    add(t.date,t.installationKm,'Pneus',`Instalação do pneu ${n}`,`Estado: ${t.condition||'não informado'}. Posição: ${h[0]?.position||t.position}`);
+    h.slice(1).forEach(x=>add(x.date,x.startKm,'Pneus',`Rodízio do pneu ${n}`,`Foi para ${x.position}`));
+    (t.events||[]).forEach(e=>add(e.date,e.km,'Pneus',`Ocorrência no pneu ${n}`,e.description));
+    if(t.retiredAt)add(t.retiredAt,t.removalKm,'Pneus',`Retirada do pneu ${n}`,t.sentToRetread?'Enviado para recapagem':'')});
+  FIL.forEach(([k,n])=>{const f=S.filters[k];[{date:f.installDate,km:f.installKm},...f.history].forEach(x=>add(x.date,x.km,'Óleos e filtros',`Troca: ${n}`))});
+  S.axle_services.forEach(r=>add(r.date,r.km,CAT[r.category],posName(r.position),[r.workshop&&`Oficina: ${r.workshop}`,r.serviceType==='lubrificacao_graxa'&&'Lubrificação e graxa',r.description].filter(Boolean).join('. ')));
+  S.engine_parts.forEach(r=>add(r.date,r.km,'Motor',MOTOR[r.part],[r.condition,r.description].filter(Boolean).join('. ')));
+  return L.filter(e=>!hcat||e.c===CATS[hcat]).sort(byNew);
+}
+function generalView(m){
+  m.innerHTML+=`<div class="chips wrap">${CATS.map((n,i)=>btn('cat',i,n,i===hcat?'p':'')).join('')}</div>${btn('print','','Gerar PDF ou imprimir','p wide')}<div class="card"><p class="print">Becker e Mendonça, placa ${esc(S.user.plate)}, emitido em ${dt(today())}</p><h2>Histórico geral da oficina</h2>${shopLog().map(e=>`<div class="row"><span><b>${dt(e.date)}, ${num(e.km)} km</b><br>${esc(e.c)}: ${esc(e.title)}${e.text?'<br>'+esc(e.text):''}</span></div>`).join('')||'<p class="mut">Nenhum registro.</p>'}</div>`;
+}
+// PDF gerado no próprio app: não depende de internet nem de window.print
+const cx=document.createElement('canvas').getContext('2d');
+const latin=t=>String(t).replace(/→/g,'>').replace(/[\u2009\u202f]/g,' ').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/[^\n\x20-\xff]/g,'');
+const width=(t,size,bold)=>{cx.font=`${bold?'bold ':''}${size}px Helvetica,Arial,sans-serif`;return cx.measureText(t).width};
+const wrap=(t,size,bold,max)=>latin(t).split('\n').flatMap(p=>{const out=[];let l='';
+  for(const w of p.split(' ')){const n=l?l+' '+w:w;if(l&&width(n,size,bold)>max){out.push(l);l=w}else l=n}if(l)out.push(l);return out});
+function pdfDoc(){
+  const pages=[[]],imgs=[];let y=800;
+  const room=h=>{if(y-h<40){pages.push([]);y=800}},op=c=>pages[pages.length-1].push(c);
+  const put=(t,x,size,bold)=>op(`BT /F${bold?2:1} ${size} Tf ${x.toFixed(1)} ${y.toFixed(1)} Td (${t.replace(/[\\()]/g,'\\$&')}) Tj ET`);
+  return{
+    gap(h){y-=h},
+    text(t,size=10,bold=false){for(const l of wrap(t,size,bold,515)){room(size*1.4);y-=size*1.4;put(l,40,size,bold)}},
+    pair(a,b){const L=wrap(a,10,false,330),R=wrap(b,10,true,170),n=Math.max(L.length,R.length);room(n*14+8);
+      for(let i=0;i<n;i++){y-=14;if(L[i])put(L[i],40,10);if(R[i])put(R[i],555-width(R[i],10,true),10,true)}
+      y-=5;op(`0.85 G 40 ${y.toFixed(1)} m 555 ${y.toFixed(1)} l S 0 G`)},
+    image(el){if(!el.src.startsWith('data:image/jpeg')||!el.naturalWidth)return;
+      const k=Math.min(130/el.naturalWidth,130/el.naturalHeight),w=el.naturalWidth*k,h=el.naturalHeight*k;room(h+8);y-=h+4;
+      imgs.push({d:atob(el.src.split(',')[1]),w:el.naturalWidth,h:el.naturalHeight});op(`q ${w.toFixed(1)} 0 0 ${h.toFixed(1)} 40 ${y.toFixed(1)} cm /I${imgs.length-1} Do Q`)},
+    blob(){
+      const o=['<</Type/Catalog/Pages 2 0 R>>','',...['Helvetica','Helvetica-Bold'].map(f=>`<</Type/Font/Subtype/Type1/BaseFont/${f}/Encoding/WinAnsiEncoding>>`)];
+      const xo=imgs.map((m,i)=>{o.push(`<</Type/XObject/Subtype/Image/Width ${m.w}/Height ${m.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${m.d.length}>>stream\n${m.d}\nendstream`);return `/I${i} ${o.length} 0 R`}).join('');
+      const kids=pages.map(p=>{const c=p.join('\n');o.push(`<</Length ${c.length}>>stream\n${c}\nendstream`);
+        o.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>/XObject<<${xo}>>>>/Contents ${o.length} 0 R>>`);return o.length+' 0 R'});
+      o[1]=`<</Type/Pages/Count ${kids.length}/Kids[${kids.join(' ')}]>>`;
+      let t='%PDF-1.4\n';const at=o.map((body,i)=>{const p=t.length;t+=`${i+1} 0 obj\n${body}\nendobj\n`;return p}),x=t.length;
+      t+=`xref\n0 ${o.length+1}\n0000000000 65535 f \n${at.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${o.length+1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
+      return Uint8Array.from(t,c=>c.charCodeAt(0));
+    }
+  };
+}
+const plain=n=>{const c=n.cloneNode(true);c.querySelectorAll('button').forEach(b=>b.remove());c.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));return c.textContent.trim()};
+function walk(doc,el){
+  if(el.matches('svg,button,form,label,input,select,textarea,.tabs,.chips,.quick,.bar,.grid'))return;
+  if(el.matches('img'))return doc.image(el);
+  if(el.matches('h2,summary')){doc.gap(6);return doc.text(plain(el),12,true)}
+  if(el.matches('.big'))return doc.text(plain(el),18,true);
+  if(el.matches('.row')){const[a,b]=el.children;
+    if(b?.tagName==='B')doc.pair(plain(a),plain(b));else{doc.text(plain(a));doc.gap(6)}
+    return el.querySelectorAll('img').forEach(i=>doc.image(i))}
+  if(el.matches('p,.mut')||!el.children.length)return doc.text(plain(el));
+  for(const c of el.children)walk(doc,c);
+}
+let pdfFile,pdfUrl;
+function exportPdf(els,title){
+  const doc=pdfDoc();doc.text(S.user.companyName||'Gestão de Frota',16,true);
+  doc.text(`${title}. Placa ${S.user.plate}. Emitido em ${dt(today())}.`,9);doc.gap(8);
+  els.forEach(e=>walk(doc,e));
+  const name=`${title.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'_')}_${today()}.pdf`;
+  pdfFile=new File([doc.blob()],name,{type:'application/pdf'});
+  URL.revokeObjectURL(pdfUrl);pdfUrl=URL.createObjectURL(pdfFile);
+  const share=navigator.canShare?.({files:[pdfFile]});
+  dialog(`<h2>PDF pronto</h2>${window.self!==window.top?'<p class="bad">Esta pré-visualização pode bloquear arquivos. Se os botões não responderem, abra o app publicado no Safari.</p>':''}${share?btn('sharePdf','','Imprimir ou salvar','p wide')+'<p class="mut">No iPhone, escolha Imprimir ou Salvar em Arquivos.</p>':''}<p><a class="link" href="${pdfUrl}" download="${name}">Baixar PDF</a></p>`);
+}
+const ITEMS=[['Faturamento','freight'],['Comissão do motorista (13%)','com'],['Diesel e Arla','diesel'],['Despesas operacionais','exp'],['Custos totais','cost'],['Lucro líquido','net'],['KM percorrido','km']];
+const Q={i:0,month:false,a:today().slice(0,8)+'01',b:today()};
+function searchResult(){
+  const[name,key]=ITEMS[Q.i];
+  if(!Q.a||!Q.b)return '<p class="mut">Escolha o início e o fim do período.</p>';
+  const[lo,hi]=Q.a<=Q.b?[Q.a,Q.b]:[Q.b,Q.a];
+  const inside=d=>{const k=(d||'').slice(0,Q.month?7:10);return k&&k>=lo&&k<=hi};
+  const fmt=v=>key==='km'?num(v)+' km':brl(v),when=d=>Q.month?new Date(d+'-01T12:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'}):dt(d);
+  const lines=S.trips.filter(t=>inside(t.outbound.date)).map(t=>{const c=calc(t);c.cost=c.freight-c.net;return[t.outbound.date,freights(t).map(l=>l.company).filter(Boolean).join(' / ')||'Viagem',c[key]]});
+  if(['exp','cost','net'].includes(key))S.misc_expenses.filter(e=>inside(e.date)).forEach(e=>lines.push([e.date,e.description,key==='net'?-e.value:+e.value]));
+  lines.sort((x,y)=>x[0].localeCompare(y[0]));
+  const total=sum(lines,l=>l[2]);
+  return `<p class="print">${name}, de ${when(lo)} a ${when(hi)}, placa ${esc(S.user.plate)}</p><span class="mut">${name} no período</span><div class="big ${total<0?'bad':''}">${fmt(total)}</div>${lines.filter(l=>+l[2]).map(([d,n,v])=>row(`${dt(d)}, ${esc(n)}`,fmt(v))).join('')||'<p class="mut">Nenhum lançamento nesse período.</p>'}`;
+}
+function searchCard(){
+  const type=Q.month?'month':'date';
+  return `<div class="card busca"><h2>Pesquisar um item</h2><div class="campos">${tabs('qmode',['Por dia','Por mês'],+Q.month)}<div class="grid"><label>O que pesquisar<select data-q="i">${ITEMS.map(([n],i)=>`<option value="${i}" ${i==Q.i?'selected':''}>${n}</option>`).join('')}</select></label><label>De<input type="${type}" data-q="a" value="${Q.a}"></label><label>Até<input type="${type}" data-q="b" value="${Q.b}"></label></div></div><div id="res">${searchResult()}</div>${btn('printQ','','Imprimir pesquisa','wide')}</div>`;
+}
+function openAxle(v){
+  const[cat,pos]=v.split(':'),hist=S.axle_services.filter(r=>r.category===cat&&r.position===pos).sort(byNew);
+  dialog(`<h2>${CAT[cat]}: ${posName(pos)}</h2><div id="f"></div><h2>Histórico</h2>${hist.map(r=>axleItem(r)+`<p>${btn('delAxle',`${v}:${r.id}`,'Excluir')}</p>`).join('')||'<p class="mut">Nenhum serviço registrado.</p>'}`);
+  form($('#f'),[['date','Data','date'],['km','KM do serviço','number'],['workshop','Nome da oficina'],...(cat==='bearing'?[['type','Serviço','text',['Troca de rolamento','Lubrificação e graxa']]]:[]),['description','Descrição e peças'],...(hist.length?[]:[['prevKm','KM da troca anterior','number']]),['photo','Foto ou comprovante','file']],{date:today(),km:odo()},'Salvar serviço',r=>{
+    if(!r.date||!r.km||!r.workshop)return toast('Informe a data, o KM e a oficina.');
+    const prev=hist[0],from=prev?prev.km:r.prevKm;
+    const rec={id:uid(),category:cat,position:pos,positionName:posName(pos),date:r.date,km:r.km,workshop:r.workshop,description:r.description,photo:r.photo,createdAt:new Date().toISOString(),serviceType:cat==='brake'?'troca_lona':cat==='suspension'?'manutencao_mola':r.type==='Troca de rolamento'?'troca_rolamento':'lubrificacao_graxa'};
+    if(from>0&&r.km>=from)rec.durationKm=r.km-from;
+    if(prev){rec.durationDays=Math.max(0,Math.round((new Date(r.date)-new Date(prev.date))/864e5));rec.durationMonths=Math.floor(rec.durationDays/30)}
+    S.axle_services.unshift(rec);save();render();openAxle(v)});
+}
+const range={from:today(),to:today()},PER=['Semana','Mês','Ano','Tudo','Data'];
+function inPeriod(d){
+  if(!d)return false;
+  return period==='Tudo'||(period==='Semana'?new Date(d+'T12:00')>=Date.now()-7*864e5:period==='Mês'?d.slice(0,7)===today().slice(0,7):period==='Ano'?d.slice(0,4)===today().slice(0,4):d>=range.from&&d<=range.to);
+}
+const periodBar=()=>tabs('period',PER,PER.indexOf(period))+(period==='Data'?`<div class="card"><label>Início<input type="date" data-d="from" value="${range.from}"></label><label>Fim<input type="date" data-d="to" value="${range.to}"></label></div>`:'');
+const leg=km=>({date:today(),company:'',loadingCity:'',destinations:'',value:0,advance:0,advanceMaintenance:0,advanceDiesel:0,balance:0,tollTag:0,weightTons:0,startKm:km});
+
+const V={
+home(){
+  const t=S.trips.find(t=>t.status==='active'),icon=k=>`<svg viewBox="0 0 24 24"><path d="${ICO[k]}"/></svg>`;
+  let h=`<div class="hero"><h2>Olá, ${esc((S.user.driverName||'').split(' ')[0])}</h2><p class="mut">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p>`;
+  if(t){const c=calc(t),m=c.freight?Math.round(c.net/c.freight*100):0;
+    h+=`<span class="mut">Resultado da viagem atual</span><div class="big ${c.net<0?'bad':''}">${brl(c.net)}</div><div class="stats">${[['Faturamento',brl(c.freight)],['Custos',brl(c.freight-c.net)],['Margem',m+'%']].map(([a,b])=>`<div><span class="mut">${a}</span><b>${b}</b></div>`).join('')}</div></div><div class="quick">${[[2,'fuel','Lançar diesel'],[3,'bill','Lançar despesa'],[1,'trip','Frete de volta'],[4,'check','Finalizar viagem']].map(([v,i,n])=>btn('go',v,icon(i)+n)).join('')}</div>`}
+  else h+=`<span class="mut">Nenhuma viagem ativa</span>${btn('go',0,'Iniciar viagem','cta wide')}</div>`;
+  $('main').innerHTML=h+`<div class="card"><h2>Saúde da manutenção</h2>${FIL.map(health).join('')}${btn('nav','shop','Abrir oficina','wide')}</div>`;
+},
+trip(){
+  if(step===1){legIx=1;step=0}
+  const t=S.trips.find(t=>editId?t.id===editId:t.status==='active')||{id:uid(),driverName:S.user.driverName,plate:S.user.plate,outbound:leg(odo()),inbound:leg(0),expenses:{},status:'active',createdAt:new Date().toISOString()};
+  t.diesel=t.diesel||[];t.miscExpenses=t.miscExpenses||[];
+  const commit=()=>{if(!S.trips.includes(t))S.trips.unshift(t);save();render()};
+  const touch=()=>{if(!S.trips.includes(t)){if(!freights(t).some(x=>x.company||x.value))return;S.trips.unshift(t)}save()};
+  $('main').innerHTML=`<div class="tabs">${[['Fretes',0],['Diesel',2],['Despesas',3],['Resumo',4]].map(([n,v])=>btn('step',v,n,step===v?'on':'')).join('')}</div><div class="card" id="c"></div>`;
+  const c=$('#c'),del=(list,i)=>btn('del',`${t.id}:${list}:${i}`,'Excluir');
+  if(step===0){
+    const L=t.legs=freights(t);
+    legIx=Math.min(legIx,L.length-1);
+    const l=L[legIx],link=()=>{t.outbound=L[0];t.inbound=L.length>1?L[L.length-1]:leg(0)};
+    const write=r=>{Object.assign(l,r,{balance:r.value-r.advance});link()};
+    c.innerHTML=`<div class="chips">${L.map((x,i)=>btn('leg',i,legName(x,i)+(x.value?' ✓':''),i===legIx?'p':'')).join('')}${btn('addLeg','','+ Trecho')}</div>`+row('Total dos fretes',brl(sum(L,x=>x.value)));
+    const f=form(c,[['company','Empresa','saved','companies'],['date','Data','date'],['loadingCity','Cidade de origem','saved','cities'],['destinations','Cidade de destino','saved','cities'],['weightTons','Peso da carga (kg)','number'],...(legIx?[]:[['startKm','KM inicial','number']]),['value','Valor do frete (R$)','money'],['tollTag','Tag pedágio (R$)','money'],['advance','Adiant. pessoal (R$)','money'],['advanceDiesel','Adiant. diesel (R$)','money'],['advanceMaintenance','Adiant. manutenção (R$)','money']],l,'Salvar trecho',r=>{write(r);if(legIx<L.length-1)legIx++;else step=2;commit()});
+    f.oninput=f.onchange=()=>{write(f.read());c.querySelector('.row b').textContent=brl(sum(L,x=>x.value));touch()};
+    if(L.length>1)c.insertAdjacentHTML('beforeend',`<p>${btn('rmLeg','','Excluir este trecho','wide')}</p>`);
+    A.addLeg=()=>{L.push(leg(+L[0].startKm||0));legIx=L.length-1;link();commit()};
+    A.rmLeg=(v,b)=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para excluir';return}
+      if(!legIx)L[1].startKm=L[0].startKm;L.splice(legIx,1);legIx=Math.max(0,legIx-1);link();commit()};
+  }else if(step===2){
+    c.innerHTML=t.diesel.map((d,i)=>row(`${esc(d.station)}, ${num(d.arrivalKm)} km, ${num(d.litersDiesel)} L diesel, ${num(d.litersArla)} L Arla${d.payment?', '+esc(d.payment):''}, carga: ${esc(d.load||'Ida')}`,brl(d.totalCost)+' '+btn('editDiesel',i,'Editar')+' '+del('diesel',i))).join('')||'<p class="mut">Nenhum abastecimento.</p>';
+    const DF=cur=>[['station','Posto','text',[...new Set(['',...S.stations.map(x=>x.name),cur||''])]],['arrivalKm','KM na chegada','number'],['litersDiesel','Litros de diesel','number'],['litersArla','Litros de Arla','number'],['totalCost','Valor total (R$)','money'],['payment','Pagamento','text',['','Dinheiro','PIX','Cheque','Nota Assinada','Carta frete']],['load','Carga neste trecho','text',[...freights(t).map(legName),'Vazio']],['full','Completou o tanque?','text',['Sim','Não']]];
+    section(c,'Novo abastecimento',DF(),{full:'Sim',load:t.diesel[t.diesel.length-1]?.load||'Ida'},'Adicionar abastecimento',r=>{if(!r.station||!r.totalCost||!r.payment)return toast('Escolha o posto, o pagamento e informe o valor.');t.diesel.push(r);commit()});
+    c.insertAdjacentHTML('beforeend',`<p>${btn('add','stations:station','Novo posto')}</p>`);
+    A.editDiesel=i=>{const d=t.diesel[i];dialog('<h2>Editar abastecimento</h2><div id="f"></div>');form($('#f'),DF(d.station),{load:'Ida',full:'Sim',...d},'Salvar',r=>{Object.assign(d,r);A.close();commit()})};
+  }else if(step===3){
+    c.innerHTML=t.miscExpenses.map((e,i)=>row(`${esc(e.category)}: ${esc(e.description)} (${dt(e.date)})`,brl(e.value)+' '+del('miscExpenses',i))).join('')||'<p class="mut">Nenhuma despesa.</p>';
+    section(c,'Nova despesa',[['category','Categoria','text',['Borracharia','Lavagem','Alimentação','Pedágio','Descarga','Serviços de chapa','Eletricista','Mecânica','Enlonamento','Amarração de carga','Gorjetas','Outros']],['date','Data','date'],['description','Descrição'],['value','Valor (R$)','money']],{category:'Outros',date:today()},'Adicionar despesa',r=>{if(!r.description||!r.value)return toast('Informe a descrição e o valor.');t.miscExpenses.push({...r,id:uid()});commit()});
+  }else{
+    const x=calc(t);
+    c.innerHTML=row('Fretes bruto',brl(x.freight))+row('Comissão (13%)',brl(x.com))+row('Diesel e Arla',brl(x.diesel))+row('Despesas',brl(x.exp))+row('Resultado líquido',brl(x.net),x.net<0?'bad':'ok');
+    const g=section(c,'Encerramento',[['endDate','Data de chegada','date'],['endKm','KM final','number']],{endDate:t.endDate||today(),endKm:t.endKm},t.status==='completed'?'Salvar alterações':'Finalizar viagem',r=>{
+      if(r.endKm<=t.outbound.startKm)return toast(`O KM final deve ser maior que o inicial (${num(t.outbound.startKm)}).`);
+      if(t.status!=='completed'){t.miscExpenses.push(...S.misc_expenses);S.misc_expenses=[]}
+      Object.assign(t,r,{status:'completed'});
+      S.user.truckCurrentKm=Math.max(r.endKm,+S.user.truckCurrentKm||0);editId=null;tab='reports';commit();toast('Viagem finalizada.')});
+    g.oninput=()=>{if(t.status==='active'){Object.assign(t,g.read());touch()}};
+  }
+  const order=[0,2,3,4],p=order.indexOf(step);
+  c.insertAdjacentHTML('afterend',`<div class="quick">${p?btn('step',order[p-1],'Anterior'):'<span></span>'}${p<3?btn('step',order[p+1],'Próximo passo'):btn('nav','home','Salvar e sair')}</div>`);
+},
+shop(){
+  const m=$('main');m.innerHTML=tabs('sub',['Pneus','Óleos e filtros','Pneus retirados','Freios','Rolamentos','Suspensão','Motor','Histórico geral'],sub);
+  if(sub===0)m.innerHTML+=`<div class="card">${AXLES.map(([n,ps])=>`<div class="mut">${n}</div><div class="axle">${ps.map(p=>{const t=S.tires.find(x=>x.position===p);return btn('tire',p,esc(p.replace(/^(Tração|Truck|C\d) /,''))+(t?`<br>${esc(t.brand)}`:'<br>vazio'),t?'has':'')}).join('')}</div>`).join('')}${btn('print','','Imprimir relatório de pneus')}</div><div class="print"><h2>Pneus ativos, placa ${esc(S.user.plate)}, ${num(odo())} km, ${dt(today())}</h2>${S.tires.map(t=>`<div class="card"><h2>${esc(t.position)}</h2>${tireInfo(t,ran(t))}</div>`).join('')}</div>`;
+  else if(sub===1)m.innerHTML+=FIL.map(x=>{const f=S.filters[x[0]];return `<div class="card">${health(x)}${x[0]!=='battery'&&f.installKm?row('Próxima troca',num(f.installKm+f.threshold)+' km'):''}<p>${btn('oil',x[0],'Registrar troca','p')}</p><details><summary>Histórico</summary>${[{date:f.installDate,km:f.installKm},...f.history].filter(h=>h.date||h.km).map(h=>row(dt(h.date),num(h.km)+' km')).join('')}</details></div>`}).join('');
+  else if(sub===2)m.innerHTML+=S.retired_tires.map(t=>`<details class="card"><summary><b>${esc(t.position)}</b>, ${esc(t.brand)}, ${num(t.totalKmRan)} km</summary>${tireInfo(t,t.totalKmRan,t.retiredAt)}${row('Retirada',`${dt(t.retiredAt)}, ${num(t.removalKm)} km`)}${t.sentToRetread?row('Recapagem','Enviado'):''}</details>`).join('')||'<p>Nenhum pneu retirado.</p>';
+  else if(sub===7)generalView(m);
+  else if(sub===6)motorView(m);
+  else axleView(m,['brake','bearing','suspension'][sub-3]);
+},
+finance(){
+  const c=S.trips.filter(t=>inPeriod(t.outbound.date)).map(calc),T=k=>sum(c,x=>x[k]);
+  const extra=sum(S.misc_expenses.filter(e=>inPeriod(e.date)),e=>e.value),net=T('net')-extra;
+  $('main').innerHTML=periodBar()+`<div class="card"><p class="print">Becker e Mendonça, placa ${esc(S.user.plate)}, ${dt(today())}</p><span class="mut">Lucro líquido no período</span><div class="big ${net<0?'bad':'ok'}">${brl(net)}</div>${row('Faturamento',brl(T('freight')))}${row('Comissão do motorista (13%)',brl(T('com')))}${row('Diesel e Arla',brl(T('diesel')))}${row('Despesas operacionais',brl(T('exp')+extra))}${row('Custos totais',brl(T('freight')-net))}${row('KM percorrido',num(T('km')))}</div>${btn('print','','Imprimir ou salvar em PDF','p')}`+searchCard();
+},
+reports(){
+  const top=tabs('rtab',['Viagens','Consumo'],rtab);
+  if(rtab){$('main').innerHTML=top+periodBar()+consumptionView();return}
+  const list=S.trips.filter(t=>period==='Tudo'||inPeriod(t.outbound.date)).sort((a,b)=>b.outbound.date.localeCompare(a.outbound.date));
+  $('main').innerHTML=top+periodBar()+`<p>${btn('print','','Imprimir ou salvar em PDF')}</p>`+(list.map(t=>{
+    const c=calc(t),end=t.endDate&&t.status==='completed'?t.endDate:today();
+    const way=(n,l)=>`<h2>${n}</h2>${row('Empresa',esc(l.company||'não informada'))}${row('Data',l.company?dt(l.date):'sem data')}${row('Origem',esc(l.loadingCity))}${row('Destino',esc(l.destinations))}${row('Peso',num(l.weightTons)+' kg')}${row('Valor',brl(l.value))}`;
+    const ev=S.tires.flatMap(p=>(p.events||[]).filter(e=>e.date>=t.outbound.date&&e.date<=end).map(e=>row(`${esc(p.position)}: ${esc(e.description)}`,dt(e.date)))).join('');
+    return `<details class="card" id="t${esc(t.id)}"><summary><b>${esc(freights(t).map(l=>l.company).filter(Boolean).join(' / ')||'Sem empresa')}</b>, ${dt(t.outbound.date)}, ${t.status==='completed'?'finalizada':'em aberto'}: ${brl(c.freight)}</summary>
+    <p class="print">Motorista: ${esc(t.driverName)}. Placa: ${esc(t.plate)}</p>
+    <h2>Acerto de contas</h2>${row('Adiantamentos',brl(c.adv))}${row('Diesel pago com o adiantamento',brl(c.diesel-c.billed))}${row('Demais despesas',brl(c.exp))}${row('Saldo em mãos',brl(c.hand),c.hand<0?'bad':'ok')}${c.hand>0?`<p>O motorista deve devolver ou prestar contas de ${brl(c.hand)}.</p>`:''}
+    ${c.billed?`<p class="mut">${brl(c.billed)} de diesel em PIX ou nota assinada não são descontados do motorista. Entram só no resultado da empresa.</p>`:''}
+    <h2>Abastecimentos por posto (${(t.diesel||[]).length})</h2>${(t.diesel||[]).map(d=>row(`${esc(d.station)}, ${num(d.arrivalKm)} km<br>${num(d.litersDiesel)} L diesel, ${num(d.litersArla)} L Arla<br>Pagamento: ${esc(d.payment||'não informado')}`,brl(d.totalCost))).join('')}
+    ${row('Total em diesel e Arla',brl(c.diesel))}
+    <h2>Demais despesas</h2>${[...(t.miscExpenses||[]).map(e=>[`${e.category}: ${e.description}`,e.value]),...Object.entries({tireShop:'Borracharia',binding:'Amarração',unloading:'Descarga',tip:'Gorjeta',wash:'Lavagem',cashToll:'Pedágio em dinheiro',othersValue:'Outros'}).map(([k,n])=>[n,t.expenses?.[k]])].filter(x=>+x[1]).map(([n,v])=>row(esc(n),brl(v))).join('')}${row('Total das demais despesas',brl(c.exp))}
+    <h2>Consumo por trecho</h2>${segments(t)}<h2>Trechos de frete (${freights(t).length})</h2>${freights(t).map((l,i)=>way(legName(l,i),l)).join('')}
+    <h2>Desempenho</h2>${row('KM percorrido',num(c.km))}${row('Média',num(c.liters?c.km/c.liters:0)+' km/L')}${row('Diesel',num(c.liters)+' L')}${row('Arla',num(c.arla)+' L')}
+    <h2>Resultado da empresa</h2>${row('Fretes',brl(c.freight))}${row('Comissão (13%)',brl(c.com))}${row('Diesel e Arla',brl(c.diesel))}${row('Demais despesas',brl(c.exp))}${row('Líquido',brl(c.net),c.net<0?'bad':'ok')}
+    ${ev?'<h2>Ocorrências de pneus</h2>'+ev:''}<div class="print"><h2>Filtros e óleos hoje</h2>${FIL.map(health).join('')}</div>
+    <p>${btn('edit',t.id,'Editar lançamentos')} ${btn('printOne',t.id,'Imprimir esta viagem')}</p></details>`}).join('')||'<p>Nenhuma viagem no período.</p>');
+},
+profile(){
+  const m=$('main');m.innerHTML='<div class="card" id="c"></div><div class="card"><h2>Backup</h2><p>'+btn('backup','','Exportar dados','p')+'</p><label>Importar backup<input type="file" id="imp" accept=".json"></label></div>';
+  const others=S.all_users.filter(u=>u.id!==S.user.id);
+  if(others.length)m.insertAdjacentHTML('beforeend',`<div class="card"><h2>Outros motoristas neste aparelho</h2>${others.map(u=>row(`${esc(u.driverName)}, ${esc(u.plate)}`,btn('delUser',u.id,'Excluir'))).join('')}</div>`);
+  if(session)m.insertAdjacentHTML('beforeend',`<div class="card">${row('Conta',esc(session.user.email))}${row('Banco de dados',SYNC.some(unsent)?'envio pendente':'sincronizado')}</div>`);
+  $('#c').insertAdjacentHTML('afterend','<div class="card" id="cfg"></div>');
+  section($('#cfg'),'Consumo do caminhão',[['tare','Peso vazio do conjunto (kg)','number'],['emptyKml','Média vazio (km/L)','number'],['k','Fator de peso (0,4 a 0,6)','number'],['tol','Tolerância (%)','number']],S.config,'Salvar consumo',r=>{if(!r.tare||!r.emptyKml||!r.k)return toast('Preencha os três valores.');S.config={...r,tol:r.tol||5};save();toast('Consumo salvo.')});
+  section($('#c'),'Motorista e caminhão',[['driverName','Nome do motorista'],['companyName','Empresa'],['plate','Placa'],['truckRegistrationDate','Data do cadastro','date'],['truckInitialKm','KM inicial','number'],['truckCurrentKm','KM atual','number'],['truckPhoto','Foto do caminhão','file']],S.user,'Salvar cadastro',r=>{
+    if(!r.driverName||!r.plate)return toast('Informe o nome e a placa.');
+    Object.assign(S.user,r,{plate:r.plate.toUpperCase()});S.all_users=[S.user,...S.all_users.filter(u=>u.id!==S.user.id)];save();render();toast('Cadastro salvo.');upload()});
+}};
+
+const NAV={home:'Início',trip:'Frete',shop:'Oficina',finance:'Financeiro',reports:'Relatório',profile:'Cadastro'};
+const ICO={fuel:'M4 21V5a2 2 0 012-2h6a2 2 0 012 2v16M3 21h12M6 8h6M14 11h2a2 2 0 012 2v4a1.5 1.5 0 003 0V9l-3-3',bill:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',check:'M12 22a10 10 0 100-20 10 10 0 000 20M8 12l3 3 5-6',home:'M3 11l9-8 9 8M5 10v10h14V10',trip:'M2 6h12v11H2zM14 10h4l4 4v3h-8M6 20a2 2 0 100-4 2 2 0 000 4M18 20a2 2 0 100-4 2 2 0 000 4',shop:'M15 3a6 6 0 00-6 8l-6 6 4 4 6-6a6 6 0 008-7l-4 4-4-4 4-4z',finance:'M12 2v20M17 6H10a3 3 0 000 6h4a3 3 0 010 6H6',reports:'M5 2h10l4 4v16H5zM9 18v-4M12 18v-7M15 18v-2',profile:'M12 12a4 4 0 100-8 4 4 0 000 8M4 21c0-4 4-6 8-6s8 2 8 6'};
+let last;
+function render(){
+  const view=tab+step+sub;if(view!==last){scrollTo(0,0);last=view}
+  $('h1').textContent=tab==='home'?(S.user.companyName||'Gestão de Frota'):NAV[tab];$('#out').hidden=!session;
+  $('nav').innerHTML=Object.entries(NAV).map(([k,n])=>btn('nav',k,`<svg viewBox="0 0 24 24"><path d="${ICO[k]}"/></svg>${n}`,k===tab?'on':'')).join('');
+  $('#plate').textContent=S.user.plate;V[tab]();
+}
+function openTire(pos){
+  const t=S.tires.find(x=>x.position===pos),d=dialog(`<h2>${esc(pos)}</h2>${t?tireInfo(t,ran(t)):''}<div id="f"></div>`),el=$('#f');
+  const finish=()=>{d.close();save();render()};
+  form(el,[['brand','Marca'],['tireCode','Código'],['condition','Estado','text',['novo','usado','recapado novo','recapado usado']],['date','Data da instalação','date'],['installationKm','KM da instalação','number'],['photo','Foto do pneu','file']],t||{date:today(),installationKm:odo()},'Salvar pneu',r=>{
+    if(!r.brand||!r.tireCode)return toast('Informe a marca e o código do pneu.');
+    if(t){if(t.positionHistory?.length===1)Object.assign(t.positionHistory[0],{startKm:r.installationKm,date:r.date});Object.assign(t,r)}
+    else S.tires.push({...r,id:uid(),position:pos,events:[],positionHistory:[{position:pos,startKm:r.installationKm,date:r.date}]});
+    finish()});
+  if(!t)return;
+  const hist=()=>t.positionHistory?.length?t.positionHistory:(t.positionHistory=[{position:pos,startKm:t.installationKm,date:t.date}]);
+  section(el,'Nova ocorrência',[['date','Data','date'],['km','KM','number'],['description','Descrição'],['photo','Foto do reparo','file']],{date:today(),km:odo()},'Registrar ocorrência',r=>{
+    if(!r.description)return toast('Descreva a ocorrência.');(t.events=t.events||[]).push({...r,id:uid()});save();openTire(pos)});
+  section(el,'Rodízio',[['target','Nova posição','text',AXLES.flatMap(a=>a[1]).filter(p=>p!==pos)],['date','Data','date'],['km','KM','number']],{date:today(),km:odo()},'Confirmar rodízio',r=>{
+    if(r.km<hist().at(-1).startKm)return toast('O KM é menor que o da última posição.');
+    const other=S.tires.find(x=>x.position===r.target);
+    const move=(p,to)=>{const h=p.positionHistory?.length?p.positionHistory:(p.positionHistory=[{position:p.position,startKm:p.installationKm,date:p.date}]);h.at(-1).endKm=r.km;h.push({position:to,startKm:r.km,date:r.date});p.position=to};
+    if(other)move(other,pos);move(t,r.target);finish();toast(other?'Os dois pneus trocaram de posição.':'Pneu movido.')});
+  section(el,'Retirar pneu',[['removalDate','Data da retirada','date'],['removalKm','KM da retirada','number'],['retread','Vai para recapagem?','text',['Não','Sim']]],{removalDate:today(),removalKm:odo()},'Confirmar retirada',r=>{
+    const h=hist();if(r.removalKm<h.at(-1).startKm)return toast('O KM é menor que o da última posição.');
+    h.at(-1).endKm=r.removalKm;
+    S.retired_tires.unshift({...t,removalDate:r.removalDate,removalKm:r.removalKm,retiredAt:r.removalDate,totalKmRan:ran(t,r.removalKm),sentToRetread:r.retread==='Sim'});
+    S.tires=S.tires.filter(x=>x!==t);finish()});
+}
+
+const A={
+  rtab(v){rtab=+v;period=rtab?'Tudo':'Mês';render()},
+  qmode(v){Q.month=v==='1';Q.a=Q.month?today().slice(0,7):today().slice(0,8)+'01';Q.b=Q.month?today().slice(0,7):today();render()},
+  printQ(){exportPdf([$('#res')],'Pesquisa financeira')},
+  cat(v){hcat=+v;render()},
+  sharePdf(){navigator.share({files:[pdfFile]}).catch(e=>{if(e.name!=='AbortError')toast('Não foi possível compartilhar. Use Baixar PDF.')})},
+  part(k){dialog(`<h2>${MOTOR[k]}</h2><div id="f"></div>`);
+    form($('#f'),[['date','Data da instalação','date'],['km','KM na instalação','number'],['condition','Condição','text',['Novo','Reparo']],['description','Descrição','textarea']],{date:today(),km:odo()},'Salvar instalação',r=>{if(!r.date||!r.km)return toast('Informe a data e o KM.');S.engine_parts.unshift({id:uid(),part:k,...r});save();A.close();render()})},
+  delPart(id,b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar';return}S.engine_parts=S.engine_parts.filter(r=>r.id!==id);save();render()},
+  leg(v){legIx=+v;render()},
+  axle:v=>openAxle(v),
+  delAxle(v,b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar';return}const[cat,pos,id]=v.split(':');S.axle_services=S.axle_services.filter(r=>r.id!==id);save();render();openAxle(cat+':'+pos)},
+  pick(v){authTab=0;loginScreen(S.all_users.find(u=>u.id===v)?.email)},
+  auth(v){authTab=+v;loginScreen($('[name=email]')?.value)},
+  local(){try{localStorage.truck_local='1'}catch{}render()},
+  forgot(){run(async()=>{const email=$('[name=email]').value.trim();if(!email)return toast('Digite seu e-mail primeiro.');
+    const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:here()});if(error)return fail(error);toast('Enviamos o link para trocar a senha.')})},
+  logout(){sb.auth.signOut()},
+  delUser(v,b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar';return}S.all_users=S.all_users.filter(u=>u.id!==v);save();render()},
+  nav(v){tab=v;editId=null;step=0;legIx=0;const t=S.trips.find(t=>t.status==='active');if(v==='trip'&&t)step=4;render()},
+  go(v){tab='trip';editId=null;legIx=0;step=+v;render()},
+  step(v){step=+v;render()},sub(v){sub=+v;render()},
+  period(v){period=PER[v];render()},
+  edit(v){legIx=0;editId=v;tab='trip';step=0;render()},
+  close(){$('dialog').close()},
+  tire:openTire,
+  delEvent(v){const[p,id]=v.split(':'),t=S.tires.find(x=>x.position===p);t.events=t.events.filter(e=>e.id!==id);save();openTire(p)},
+  del(v,b){
+    if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar';return}
+    const[id,list,i]=v.split(':');S.trips.find(t=>t.id===id)[list].splice(i,1);save();render()},
+  add(v){const[list,field]=v.split(':');
+    dialog('<h2>Novo cadastro</h2><div id="f"></div>');
+    form($('#f'),[['name','Nome']],{},'Salvar',r=>{if(!r.name)return;S[list].push({id:uid(),name:r.name});save();$(`[name=${field}]`).add(new Option(r.name,r.name,true,true));$(`[name=${field}]`).dispatchEvent(new Event('change',{bubbles:true}));A.close()})},
+  oil(k){const f=S.filters[k];
+    dialog(`<h2>${FIL.find(x=>x[0]===k)[1]}</h2><div id="f"></div>`);
+    form($('#f'),[['date','Data da troca','date'],['km','KM da troca','number'],['threshold',k==='battery'?'Limite (meses)':'Limite (km)','number']],{date:f.installDate||today(),km:f.installKm||odo(),threshold:f.threshold},'Salvar troca',r=>{
+      if((f.installDate||f.installKm)&&(f.installKm!==r.km||f.installDate!==r.date))f.history.unshift({date:f.installDate,km:f.installKm});
+      Object.assign(f,{installDate:r.date,installKm:r.km,threshold:r.threshold});save();A.close();render()})},
+  print(){const m=$('main'),only=m.querySelector(':scope>.print');
+    exportPdf(only?[only]:[...m.querySelectorAll(':scope>p.mut,:scope>.card:not(.busca),:scope>details')],tab==='shop'?['Pneus','Óleos e filtros','Pneus retirados','Freios','Rolamentos','Suspensão','Motor','Histórico geral'][sub]:NAV[tab])},
+  printOne(id){exportPdf([document.getElementById('t'+id)],'Relatório da viagem')},
+  backup(){const name=`backup_frota_${today()}.json`,file=new File([JSON.stringify({user:S.user,users:S.all_users,trips:S.trips,expenses:S.misc_expenses,tires:S.tires,retired_tires:S.retired_tires,filters:S.filters,stations:S.stations,companies:S.companies,cities:S.cities,axle_services:S.axle_services,engine_parts:S.engine_parts,config:S.config})],name,{type:'application/json'});
+    if(navigator.canShare?.({files:[file]}))return navigator.share({files:[file]}).catch(()=>{});
+    const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click()}
+};
+let pending;
+A.restore=()=>{
+  const map={users:'all_users',expenses:'misc_expenses'};
+  for(const k in pending){const to=map[k]||k;if(to in DEF&&pending[k])S[to]=pending[k]}
+  S.user=pending.user||pending.users?.[0]||S.user;save();location.reload();
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b)});
+document.addEventListener('change',async e=>{
+  const i=e.target;
+  if(i.dataset.f){flt[i.dataset.f]=i.value;render()}
+  if(i.dataset.q){Q[i.dataset.q]=i.value;$('#res').innerHTML=searchResult()}
+  if(i.dataset.d){range[i.dataset.d]=i.value;render()}
+  if(i.id==='imp'&&i.files[0]){
+    try{pending=JSON.parse(await i.files[0].text());if(!Array.isArray(pending.trips))throw 0;
+      dialog(`<h2>Importar backup</h2><p>Os dados atuais serão substituídos.</p>${btn('restore','','Substituir dados','p')}`)}
+    catch{toast('Este arquivo não é um backup do app.')}
+    i.value='';
+  }
+});
+document.addEventListener('input',e=>{const i=e.target;if(i.dataset.money){const n=cents(i.value);i.value=n?brl(n):''}});
+const COLS={driver_name:'driverName',plate:'plate',company_name:'companyName',truck_registration_date:'truckRegistrationDate',truck_initial_km:'truckInitialKm',truck_current_km:'truckCurrentKm',truck_photo:'truckPhoto'};
+async function upload(){
+  if(!session)return;
+  const row={id:session.user.id,updated_at:new Date().toISOString()};
+  for(const k in COLS)row[k]=S.user[COLS[k]]||null;
+  const{error}=await sb.from('profiles').upsert(row);
+  if(error)toast('Salvo no aparelho, mas não no Supabase: '+error.message);
+}
+async function loadProfile(){
+  const{user}=session,meta=user.user_metadata||{};
+  ready=false;own(user.id);M.signedIn=true;keep();
+  const u={driverName:meta.driver_name||'',plate:meta.plate||'',companyName:meta.company_name||'',...S.all_users.find(x=>x.id===user.id),id:user.id,email:user.email};
+  const{data,error}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
+  if(data)for(const k in COLS)if(data[k]!=null)u[COLS[k]]=data[k];
+  S.user=u;S.all_users=[u,...S.all_users.filter(x=>x.id!==u.id&&x.id!=='1')];
+  save();tab='home';render();pull();
+  if(!data&&!error)upload(); // primeiro acesso: cria o perfil
+}
+let authTab=0,busy=false,recovering=location.hash.includes('type=recovery');
+const here=()=>location.origin+location.pathname;
+const PT={'Invalid login credentials':'E-mail ou senha incorretos.','Email not confirmed':'Confirme seu e-mail antes de entrar.','User already registered':'Este e-mail já tem conta. Use Entrar.'};
+const fail=e=>toast(PT[e.message]||'Não foi possível: '+e.message);
+async function run(f){
+  if(!sb)return toast(SB_URL?'Sem conexão. Tente de novo.':'Preencha o config.js com os dados do Supabase.');
+  if(busy)return;busy=true;try{await f()}catch(e){fail(e)}finally{busy=false}
+}
+function authShell(html){
+  $('nav').innerHTML='';$('#plate').textContent='';$('#out').hidden=true;$('h1').textContent='Gestão de Frota';
+  $('main').innerHTML='<div class="hero"><h2>Bem-vindo</h2><span class="mut">Fretes, diesel e manutenção do seu caminhão</span></div>'+html;
+}
+function loginScreen(email=''){
+  const saved=S.all_users.filter(u=>u.email);
+  authShell((SB_URL?'':'<div class="card bad">Falta preencher o config.js com os dados do Supabase. Sem isso não dá para criar contas.</div>')
+    +tabs('auth',['Entrar','Criar conta'],authTab)+`<div class="card ${authTab?'':'stack'}" id="c"></div>`+(SB_URL?'':btn('local','','Usar sem conta','wide')));
+  const c=$('#c');
+  if(!authTab){
+    const f=form(c,[['email','E-mail','email'],['password','Senha','password']],{email},'Entrar',r=>run(async()=>{const{error}=await sb.auth.signInWithPassword(r);if(error)fail(error)}));
+    f.elements.email.autocomplete='username';f.elements.password.autocomplete='current-password';
+    c.insertAdjacentHTML('beforeend',btn('forgot','','Esqueci minha senha','wide')+(saved.length?`<h2>Acesso rápido</h2>${saved.map(u=>btn('pick',u.id,`${esc(u.driverName)}, ${esc(u.plate)}`,'wide')).join('')}`:''));
+  }else{
+    const f=form(c,[['driverName','Seu nome'],['companyName','Empresa'],['plate','Placa'],['email','E-mail','email'],['password','Senha (mín. 6)','password'],['again','Repita a senha','password']],{},'Criar conta',r=>run(async()=>{
+      if(!r.driverName||!r.plate||!r.email)return toast('Preencha nome, placa e e-mail.');
+      if(r.password.length<6)return toast('A senha precisa de pelo menos 6 caracteres.');
+      if(r.password!==r.again)return toast('As senhas não são iguais.');
+      const{data,error}=await sb.auth.signUp({email:r.email,password:r.password,options:{emailRedirectTo:here(),data:{driver_name:r.driverName,plate:r.plate.toUpperCase(),company_name:r.companyName}}});
+      if(error)return fail(error);
+      if(data.user?.identities?.length===0)return toast('Este e-mail já tem conta. Use Entrar.');
+      if(!data.session){authTab=0;loginScreen(r.email);toast('Conta criada. Confirme pelo e-mail antes de entrar.')}
+    }));
+    f.elements.password.autocomplete=f.elements.again.autocomplete='new-password';f.elements.plate.autocapitalize='characters';
+  }
+}
+function passwordScreen(){
+  authShell('<div class="card stack" id="c"></div>');
+  section($('#c'),'Criar nova senha',[['password','Nova senha (mín. 6)','password'],['again','Repita a senha','password']],{},'Salvar senha',r=>run(async()=>{
+    if(r.password.length<6||r.password!==r.again)return toast('Use 6 caracteres ou mais, iguais nos dois campos.');
+    const{error}=await sb.auth.updateUser({password:r.password});if(error)return fail(error);
+    recovering=false;history.replaceState(null,'',here());await loadProfile();toast('Senha alterada.')}));
+}
+function startAuth(){
+  $('main').innerHTML='<p class="mut">Carregando...</p>';
+  const sc=document.createElement('script');
+  sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.99.1/dist/umd/supabase.js';
+  sc.onerror=()=>M.signedIn?render():authShell('<div class="card">Sem internet. Conecte-se para entrar.</div>');
+  sc.onload=()=>{sb=supabase.createClient(SB_URL,SB_KEY);
+    sb.auth.onAuthStateChange((e,s)=>{
+      session=s;const id=s?s.user.id:'',rec=e==='PASSWORD_RECOVERY';if(rec)recovering=true;
+      if(id===logged&&!rec)return;logged=id;
+      setTimeout(()=>{if(!s){M.signedIn=false;keep();authTab=0;return loginScreen()}recovering?passwordScreen():loadProfile()});
+    })};
+  document.head.append(sc);
+}
+// Banco de dados: cada usuário só lê e grava as próprias linhas (ver banco-de-dados.sql)
+const SYNC=['trips','misc_expenses','tires','retired_tires','filters','stations','companies','cities','axle_services','engine_parts','config'];
+let M;try{M=JSON.parse(localStorage.getItem('truck_meta'))}catch{}
+M=M||{sent:{},at:{}};
+const hash=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h+':'+t.length};
+const unsent=k=>M.sent[k]!==hash(JSON.stringify(S[k]));
+const keep=()=>{try{localStorage.setItem('truck_meta',JSON.stringify(M))}catch{}};
+const offline=()=>toast('Banco de dados indisponível. Os dados ficam no aparelho.');
+function own(id){
+  if(M.owner===id)return;
+  if(M.owner){ // outro usuário no mesmo aparelho: não mistura os dados
+    let st;
+    try{if(SYNC.some(unsent))localStorage.setItem('truck_stash_'+M.owner,JSON.stringify({M,data:Object.fromEntries(SYNC.map(k=>[k,S[k]]))}));
+      st=JSON.parse(localStorage.getItem('truck_stash_'+id));localStorage.removeItem('truck_stash_'+id)}catch{}
+    for(const k of SYNC)S[k]=st?st.data[k]:structuredClone(DEF[k]);
+    M=st?st.M:{sent:{},at:{}};
+  }
+  M.owner=id;defaults();keep();
+}
+async function push(){
+  if(!session||!ready)return;
+  const id=session.user.id;
+  for(const k of SYNC){
+    if(!unsent(k))continue;
+    const h=hash(JSON.stringify(S[k])),at=Date.now();
+    const{error}=await sb.from('app_data').upsert({user_id:id,key:k,value:S[k],updated_at:new Date(at).toISOString()});
+    if(error)return offline();
+    M.sent[k]=h;M.at[k]=at;keep();
+  }
+}
+async function pull(){
+  if(!session)return;
+  const id=session.user.id;
+  const{data,error}=await sb.from('app_data').select('key,value,updated_at').eq('user_id',id);
+  if(error)return offline();
+  if(id!==session?.user.id)return;
+  let changed;
+  for(const r of data){
+    const at=Date.parse(r.updated_at);
+    if(!SYNC.includes(r.key)||M.at[r.key]===at||(M.sent[r.key]&&unsent(r.key)))continue;
+    S[r.key]=r.value;M.sent[r.key]=hash(JSON.stringify(r.value));M.at[r.key]=at;changed=1;
+  }
+  ready=true;keep();
+  if(changed){defaults();save();if(!$('dialog').open)render()}
+  await push();
+}
+addEventListener('online',pull);
+document.addEventListener('visibilitychange',()=>document.hidden?push():pull());
+let local;try{local=localStorage.truck_local}catch{}
+SB_URL?startAuth():local?render():loginScreen();
+</script></body></html>
