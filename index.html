@@ -71,12 +71,20 @@ dialog::backdrop{background:#0009}dialog[open]{animation:up .22s ease-out}@keyfr
 .top{display:flex;justify-content:flex-end}.print{display:none}
 #msg{position:fixed;left:16px;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));background:#12233f;color:#fff;border-left:5px solid #ffb000;padding:14px;border-radius:12px;z-index:9}#msg:empty{display:none}
 @media print{:root{--bg:#fff;--card:#fff;--ink:#000;--mut:#444;--line:#ccc}header{position:static}nav,button,form,.tabs,.logo{display:none!important}.print{display:block}.one details:not(.only){display:none}body:after{display:none}}
-.tabs>:nth-child(8){grid-column:span 2}.chips.wrap{flex-wrap:wrap;margin-bottom:12px}.row{break-inside:avoid}label:has(textarea){grid-column:1/-1}textarea{width:100%;min-height:96px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}textarea:focus{outline:0;border-color:var(--sign)}
+.tabs>:nth-child(10){grid-column:1/-1}.chips.wrap{flex-wrap:wrap;margin-bottom:12px}.row{break-inside:avoid}label:has(textarea){grid-column:1/-1}textarea{width:100%;min-height:96px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}textarea:focus{outline:0;border-color:var(--sign)}
 .busca{margin-top:16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;margin-bottom:16px}.grid>:first-child{grid-column:1/-1}
 @media print{.busca{display:none}.so-busca main>:not(.busca){display:none}.so-busca .busca{display:block}.so-busca .campos{display:none}}
 .link{display:flex;justify-content:center;align-items:center;min-height:48px;border-radius:12px;background:var(--fill);color:var(--ink);font-weight:600;text-decoration:none}
 .plot{width:100%;height:auto;stroke-width:2}.plot text{fill:var(--mut);stroke:none;font-size:10px}
 .stack form{grid-template-columns:minmax(0,1fr)}label:has([name=driverName]),label:has([name=email]){grid-column:1/-1}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.head h2{margin:0;font-size:1.4rem}.head p{margin:4px 0 0;text-transform:uppercase;font-weight:700;font-size:.85rem;letter-spacing:.03em}
+.row.badge{display:block;flex:none;text-align:center;background:#12233f;border-radius:16px;padding:8px 14px;border:0}.badge small{display:block;color:#ffb000;font-weight:600}.row.badge b{display:block;text-align:center;color:#fff;font-size:1.15rem;white-space:nowrap}
+.ends{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--line)}.ends>div{display:grid;align-content:start}.ends>div:last-child{text-align:right}.ends b{font-size:1.1rem}
+.path{background:var(--fill);border-radius:14px;padding:4px 12px;margin-bottom:8px}.path .row{position:relative;padding-left:24px;border:0;align-items:flex-start}.path .row span b{color:var(--ink);text-transform:uppercase}
+.path .row:before{content:"";position:absolute;left:0;top:14px;width:12px;height:12px;border-radius:50%;background:#ffb000}.path .row:not(:last-child):after{content:"";position:absolute;left:5px;top:28px;bottom:-12px;width:2px;background:#ffb000}
+.path .row>b.km{white-space:nowrap;background:#ffb00033;border-radius:12px;padding:2px 10px}
+.path small{white-space:nowrap;font-size:.85rem}
+.free{white-space:pre-wrap;margin:0 0 10px}.pick{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 0;border-bottom:1px solid var(--line);color:var(--ink);font-size:.95rem}.pick input{-webkit-appearance:auto;appearance:auto;width:22px;height:22px;min-height:0;padding:0;flex:none;accent-color:#ffb000}
 </style></head><body>
 <header><span class="logo" aria-hidden="true">BM</span><h1>Becker e Mendonça</h1><b id="plate"></b><button id="out" data-a="logout" hidden>Sair</button></header>
 <main></main><nav></nav><dialog></dialog><div id="msg"></div>
@@ -85,7 +93,7 @@ dialog::backdrop{background:#0009}dialog[open]{animation:up .22s ease-out}@keyfr
 const SB_URL=window.SB_URL||'',SB_KEY=window.SB_KEY||'';
 let sb,session,logged,ready,timer;
 const $=s=>document.querySelector(s);
-const DEF={user:null,all_users:[],trips:[],misc_expenses:[],tires:[],retired_tires:[],filters:{},axle_services:[],engine_parts:[],config:{tol:5,tare:19600,emptyKml:3.5,k:.5},cities:[],companies:[],stations:['Posto Graal','Posto Ipiranga','Posto Shell'].map((name,i)=>({id:''+i,name}))};
+const DEF={user:null,all_users:[],trips:[],misc_expenses:[],tires:[],retired_tires:[],filters:{},axle_services:[],engine_parts:[],fleet:{cavId:'cav1',car:null,parked:[]},garage:{},brands:[],free_services:[],config:{commission:13,tol:5,tare:19600,emptyKml:3.5,k:.5},cities:[],companies:[],stations:['Posto Graal','Posto Ipiranga','Posto Shell'].map((name,i)=>({id:''+i,name}))};
 const S={};
 for(const k in DEF){try{S[k]=JSON.parse(localStorage.getItem('truck_'+k))??structuredClone(DEF[k])}catch{S[k]=structuredClone(DEF[k])}}
 S.user=S.user||S.all_users[0]||{id:'1',driverName:'',plate:'',companyName:'Becker e Mendonça'};
@@ -151,15 +159,17 @@ function section(el,title,...args){el.insertAdjacentHTML('beforeend',`<h2>${titl
 function dialog(html){const d=$('dialog');d.innerHTML=`<div class="top">${btn('close','','Fechar')}</div>`+html;if(!d.open)d.showModal();d.scrollTop=0;return d}
 
 // Regras de cálculo
+const rate=()=>+S.config.commission||13;
 function calc(t){
+  const pct=t.commissionPct??(t.status==='completed'?13:rate());
   const L=freights(t),x=t.expenses||{};
-  const freight=sum(L,l=>l.value),com=(freight+sum(L,l=>l.tollTag))*.13;
+  const freight=sum(L,l=>l.value),com=(freight+sum(L,l=>l.tollTag))*pct/100;
   const adv=sum(L,l=>(+l.advance||0)+(+l.advanceDiesel||0)+(+l.advanceMaintenance||0));
   const diesel=sum(t.diesel,d=>d.totalCost),liters=sum(t.diesel,d=>d.litersDiesel),arla=sum(t.diesel,d=>d.litersArla);
   const exp=sum(t.miscExpenses,e=>e.value)+sum(['tireShop','binding','unloading','tip','wash','cashToll','othersValue'],k=>x[k]);
   const billed=sum((t.diesel||[]).filter(d=>['PIX','Nota Assinada'].includes(d.payment)),d=>d.totalCost);
   const km=Math.max(0,(+t.endKm||0)-(+t.outbound.startKm||0));
-  return{freight,com,diesel,liters,arla,exp,adv,km,net:freight-com-diesel-exp,billed,hand:adv-(diesel-billed)-exp};
+  return{pct,freight,com,diesel,liters,arla,exp,adv,km,net:freight-com-diesel-exp,billed,hand:adv-(diesel-billed)-exp};
 }
 const odo=()=>Math.round(Math.max(0,+S.user.truckCurrentKm||0,+S.user.truckInitialKm||0,...S.trips.filter(t=>t.plate===S.user.plate).flatMap(t=>[+t.endKm||0,+t.outbound.startKm||0,...(t.diesel||[]).map(d=>+d.arrivalKm||0)])));
 const freights=t=>t.legs?.length?t.legs:[t.outbound,t.inbound].filter(Boolean);
@@ -256,9 +266,9 @@ function health([k,name]){
   const p=has&&f.threshold?Math.min(100,used/f.threshold*100):0,color=p>=100?'bad':p>=80?'sign':'ok';
   return row(name,has?`${num(used)} de ${num(f.threshold)} ${bat?'meses':'km'}`:'sem registro',p>=100?'bad':'')+`<div class="bar"><i style="width:${p}%;background:var(--${color})"></i></div>`;
 }
-const ran=(t,end=odo())=>sum((t.positionHistory||[]).filter(s=>!/estepe/i.test(s.position)),s=>Math.max(0,(s.endKm||end)-s.startKm));
+const ran=(t,end=kmAt(t.position))=>sum((t.positionHistory||[]).filter(s=>!/estepe/i.test(s.position)),s=>Math.max(0,(s.endKm||end)-s.startKm));
 function age(a,b){const x=new Date(a+'T12:00'),y=new Date((b||today())+'T12:00');let m=(y.getFullYear()-x.getFullYear())*12+y.getMonth()-x.getMonth(),d=y.getDate()-x.getDate();if(d<0){m--;d+=new Date(y.getFullYear(),y.getMonth(),0).getDate()}return `${m} meses e ${d} dias`}
-const tireInfo=(t,km,end)=>pic(t.photo)+row('Marca e código',esc(t.brand+' / '+t.tireCode))+row('Condição',esc(t.condition))+row('Instalação',`${dt(t.date)}, ${num(t.installationKm)} km`)+row('Rodados',num(km)+' km')+row('Tempo de uso',age(t.date,end))
+const tireInfo=(t,km,end)=>pic(t.photo)+row('Marca e código',esc([t.brand,t.tireCode].filter(Boolean).join(' / ')))+row('Condição',esc(t.condition))+row('Instalação',`${dt(t.date)}, ${num(t.installationKm)} km`)+row('Rodados',num(km)+' km')+row('Tempo de uso',age(t.date,end))
   +(t.positionHistory||[]).map(s=>row(esc(s.position),`${dt(s.date)}: ${num(s.startKm)} até ${s.endKm?num(s.endKm)+' km':'hoje'}`)).join('')
   +(t.events||[]).map(e=>row(`${dt(e.date)}, ${num(e.km)} km: ${esc(e.description)}`,pic(e.photo)+(end?'':btn('delEvent',t.position+':'+e.id,'Excluir')))).join('');
 
@@ -273,35 +283,37 @@ function axleView(m,cat){
   const list=S.axle_services.filter(r=>r.category===cat).sort(byNew);
   m.innerHTML+=AX.map(([k,n])=>`<div class="card"><h2>${n}</h2><div class="quick">${['le','ld'].map(side=>{const last=list.find(r=>r.position===`${k}_${side}`);
     return btn('axle',`${cat}:${k}_${side}`,`${side==='le'?'Esquerdo':'Direito'}<br><small>${last?`${dt(last.date)}<br>${num(last.km)} km`:'sem registro'}</small>`,'side')}).join('')}</div></div>`).join('')
-    +btn('print','','Imprimir relatório','wide')+`<div class="print"><h2>${CAT[cat]}, placa ${esc(S.user.plate)}, ${dt(today())}</h2>${list.map(r=>`<h2>${posName(r.position)}</h2>${axleItem(r)}`).join('')}</div>`;
+    +btn('print','','Imprimir relatório','wide')+`<div class="print"><h2 data-head>${CAT[cat]}, placa ${esc(S.user.plate)}, ${dt(today())}</h2>${list.map(r=>`<div data-pick="${esc(`${posName(r.position)}, ${dt(r.date)}, ${num(r.km)} km`)}"><h2>${posName(r.position)}</h2>${axleItem(r)}</div>`).join('')}</div>`;
 }
 const MOTOR={belt:'Correia do motor',pulleyTop:'Polia louca de cima',pulleyBottom:'Polia louca de baixo',tensioner:'Esticador da correia',waterPump:"Bomba d'água",alternator:'Alternador',acCompressor:'Compressor do ar-condicionado',starter:'Motor de partida'};
 function motorView(m){
   const km=odo();
-  m.innerHTML+=`<p class="mut">Uso calculado com o KM atual do caminhão: ${num(km)} km</p>`+Object.entries(MOTOR).map(([k,n])=>{
+  m.innerHTML+=`<p class="mut" data-head>Uso calculado com o KM atual do caminhão: ${num(km)} km</p>`+Object.entries(MOTOR).map(([k,n])=>{
     const log=S.engine_parts.filter(r=>r.part===k).sort(byNew),now=log[0];
-    return `<div class="card"><h2>${n}</h2>${now?row('Instalado em',dt(now.date))+row('KM na instalação',num(now.km)+' km')+row('KM de uso',num(Math.max(0,km-now.km))+' km')+(now.condition?row('Condição',esc(now.condition)):'')+(now.description?row('Descrição',esc(now.description)):''):'<p class="mut">Sem registro.</p>'}${btn('part',k,'Registrar troca ou reparo','p wide')}${now?`<details><summary>Histórico</summary>${log.map((r,i)=>row(`${dt(r.date)}, ${num(r.km)} km${r.condition?', '+esc(r.condition):''}${r.description?'<br>'+esc(r.description):''}${i?`<br>durou ${num(Math.max(0,log[i-1].km-r.km))} km`:''}`,btn('delPart',r.id,'Excluir'))).join('')}</details>`:''}</div>`}).join('')+btn('print','','Imprimir relatório','wide');
+    return `<div class="card" data-pick="${esc(n)}"><h2>${n}</h2>${now?row('Instalado em',dt(now.date))+row('KM na instalação',num(now.km)+' km')+row('KM de uso',num(Math.max(0,km-now.km))+' km')+(now.condition?row('Condição',esc(now.condition)):'')+(now.description?row('Descrição',esc(now.description)):''):'<p class="mut">Sem registro.</p>'}${btn('part',k,'Registrar troca ou reparo','p wide')}${now?`<details><summary>Histórico</summary>${log.map((r,i)=>row(`${dt(r.date)}, ${num(r.km)} km${r.condition?', '+esc(r.condition):''}${r.description?'<br>'+esc(r.description):''}${i?`<br>durou ${num(Math.max(0,log[i-1].km-r.km))} km`:''}`,btn('delPart',r.id,'Excluir'))).join('')}</details>`:''}</div>`}).join('')+btn('print','','Imprimir relatório','wide');
 }
 let hcat=0,pdfTag;
-const CATS=['Todas','Pneus','Óleos e filtros','Freios','Rolamentos','Suspensão','Motor'];
-function shopLog(){
+const CATS=['Todas','Pneus','Óleos e filtros','Freios','Rolamentos','Suspensão','Motor','Carreta','Cavalinho'];
+function shopLog(src=S){
   const L=[],add=(date,km,c,title,text='')=>{if(date||km)L.push({date:date||'',km:+km||0,c,title,text})};
-  [...S.tires,...S.retired_tires].forEach(t=>{const n=`${t.brand} ${t.tireCode}`,h=t.positionHistory||[];
+  [...(src.tires||[]),...(src.retired_tires||[])].forEach(t=>{const n=[t.brand,t.tireCode].filter(Boolean).join(' '),h=t.positionHistory||[];
     add(t.date,t.installationKm,'Pneus',`Instalação do pneu ${n}`,`Estado: ${t.condition||'não informado'}. Posição: ${h[0]?.position||t.position}`);
     h.slice(1).forEach(x=>add(x.date,x.startKm,'Pneus',`Rodízio do pneu ${n}`,`Foi para ${x.position}`));
     (t.events||[]).forEach(e=>add(e.date,e.km,'Pneus',`Ocorrência no pneu ${n}`,e.description));
     if(t.retiredAt)add(t.retiredAt,t.removalKm,'Pneus',`Retirada do pneu ${n}`,t.sentToRetread?'Enviado para recapagem':'')});
-  FIL.forEach(([k,n])=>{const f=S.filters[k];[{date:f.installDate,km:f.installKm},...f.history].forEach(x=>add(x.date,x.km,'Óleos e filtros',`Troca: ${n}`))});
-  S.axle_services.forEach(r=>add(r.date,r.km,CAT[r.category],posName(r.position),[r.workshop&&`Oficina: ${r.workshop}`,r.serviceType==='lubrificacao_graxa'&&'Lubrificação e graxa',r.description].filter(Boolean).join('. ')));
-  S.engine_parts.forEach(r=>add(r.date,r.km,'Motor',MOTOR[r.part],[r.condition,r.description].filter(Boolean).join('. ')));
+  FIL.forEach(([k,n])=>{const f=src.filters?.[k];if(f)[{date:f.installDate,km:f.installKm},...f.history].forEach(x=>add(x.date,x.km,'Óleos e filtros',`Troca: ${n}`))});
+  (src.axle_services||[]).forEach(r=>add(r.date,r.km,CAT[r.category],posName(r.position),[r.workshop&&`Oficina: ${r.workshop}`,r.serviceType==='lubrificacao_graxa'&&'Lubrificação e graxa',r.description].filter(Boolean).join('. ')));
+  (src.engine_parts||[]).forEach(r=>add(r.date,r.km,'Motor',MOTOR[r.part],[r.condition,r.description].filter(Boolean).join('. ')));
+  (src.free_services||[]).forEach(r=>add(r.date,r.km,AREA[r.area],'Manutenção',r.description));
   return L.filter(e=>!hcat||e.c===CATS[hcat]).sort(byNew);
 }
 function generalView(m){
-  m.innerHTML+=`<div class="chips wrap">${CATS.map((n,i)=>btn('cat',i,n,i===hcat?'p':'')).join('')}</div>${btn('print','','Gerar PDF ou imprimir','p wide')}<div class="card"><p class="print">Becker e Mendonça, placa ${esc(S.user.plate)}, emitido em ${dt(today())}</p><h2>Histórico geral da oficina</h2>${shopLog().map(e=>`<div class="row"><span><b>${dt(e.date)}, ${num(e.km)} km</b><br>${esc(e.c)}: ${esc(e.title)}${e.text?'<br>'+esc(e.text):''}</span></div>`).join('')||'<p class="mut">Nenhum registro.</p>'}</div>`;
+  if(S.fleet.parked.length)m.innerHTML+=`<div class="chips wrap">${btn('hveh','','Conjunto atual',hveh?'':'p')}${S.fleet.parked.map(p=>btn('hveh',p.id,esc(p.plate),p.id===hveh?'p':'')).join('')}</div>`;
+  m.innerHTML+=`<div class="chips wrap">${CATS.map((n,i)=>btn('cat',i,n,i===hcat?'p':'')).join('')}</div>${btn('print','','Gerar PDF ou imprimir','p wide')}<div class="card"><p class="print" data-head>Placa ${esc(S.fleet.parked.find(p=>p.id===hveh)?.plate||S.user.plate)}, emitido em ${dt(today())}</p><h2 data-head>Histórico geral da oficina</h2>${shopLog(hveh&&S.garage[hveh]||S).map(e=>`<div class="row" data-pick="${esc(`${dt(e.date)}, ${e.c}: ${e.title}`)}"><span><b>${dt(e.date)}, ${num(e.km)} km</b><br>${esc(e.c)}: ${esc(e.title)}${e.text?'<br>'+esc(e.text):''}</span></div>`).join('')||'<p class="mut">Nenhum registro.</p>'}</div>`;
 }
 // PDF gerado no próprio app: não depende de internet nem de window.print
 const cx=document.createElement('canvas').getContext('2d');
-const latin=t=>String(t).replace(/→/g,'>').replace(/[\u2009\u202f]/g,' ').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/[^\n\x20-\xff]/g,'');
+const latin=t=>String(t).replace(/→/g,'-').replace(/•/g,'-').replace(/[\u2009\u202f]/g,' ').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/[^\n\x20-\xff]/g,'');
 const width=(t,size,bold)=>{cx.font=`${bold?'bold ':''}${size}px Helvetica,Arial,sans-serif`;return cx.measureText(t).width};
 const wrap=(t,size,bold,max)=>latin(t).split('\n').flatMap(p=>{const out=[];let l='';
   for(const w of p.split(' ')){const n=l?l+' '+w:w;if(l&&width(n,size,bold)>max){out.push(l);l=w}else l=n}if(l)out.push(l);return out});
@@ -345,7 +357,7 @@ function walk(doc,el){
 let pdfFile,pdfUrl;
 function exportPdf(els,title){
   const doc=pdfDoc();doc.text(S.user.companyName||'Gestão de Frota',16,true);
-  doc.text(`${title}. Placa ${S.user.plate}. Emitido em ${dt(today())}.`,9);doc.gap(8);
+  doc.text(`${title}. Placa ${tab==='shop'&&sub===7&&S.fleet.parked.find(p=>p.id===hveh)?.plate||S.user.plate}. Emitido em ${dt(today())}.`,9);doc.gap(8);
   els.forEach(e=>walk(doc,e));
   const name=`${title.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'_')}_${today()}.pdf`;
   pdfFile=new File([doc.blob()],name,{type:'application/pdf'});
@@ -353,7 +365,7 @@ function exportPdf(els,title){
   const share=navigator.canShare?.({files:[pdfFile]});
   dialog(`<h2>PDF pronto</h2>${window.self!==window.top?'<p class="bad">Esta pré-visualização pode bloquear arquivos. Se os botões não responderem, abra o app publicado no Safari.</p>':''}${share?btn('sharePdf','','Imprimir ou salvar','p wide')+'<p class="mut">No iPhone, escolha Imprimir ou Salvar em Arquivos.</p>':''}<p><a class="link" href="${pdfUrl}" download="${name}">Baixar PDF</a></p>`);
 }
-const ITEMS=[['Faturamento','freight'],['Comissão do motorista (13%)','com'],['Diesel e Arla','diesel'],['Despesas operacionais','exp'],['Custos totais','cost'],['Lucro líquido','net'],['KM percorrido','km']];
+const ITEMS=[['Faturamento','freight'],['Comissão do motorista','com'],['Diesel e Arla','diesel'],['Despesas operacionais','exp'],['Custos totais','cost'],['Lucro líquido','net'],['KM percorrido','km']];
 const Q={i:0,month:false,a:today().slice(0,8)+'01',b:today()};
 function searchResult(){
   const[name,key]=ITEMS[Q.i];
@@ -361,7 +373,7 @@ function searchResult(){
   const[lo,hi]=Q.a<=Q.b?[Q.a,Q.b]:[Q.b,Q.a];
   const inside=d=>{const k=(d||'').slice(0,Q.month?7:10);return k&&k>=lo&&k<=hi};
   const fmt=v=>key==='km'?num(v)+' km':brl(v),when=d=>Q.month?new Date(d+'-01T12:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'}):dt(d);
-  const lines=S.trips.filter(t=>inside(t.outbound.date)).map(t=>{const c=calc(t);c.cost=c.freight-c.net;return[t.outbound.date,freights(t).map(l=>l.company).filter(Boolean).join(' / ')||'Viagem',c[key]]});
+  const lines=S.trips.filter(t=>byVeh(t)&&inside(t.outbound.date)).map(t=>{const c=calc(t);c.cost=c.freight-c.net;return[t.outbound.date,freights(t).map(l=>l.company).filter(Boolean).join(' / ')||'Viagem',c[key]]});
   if(['exp','cost','net'].includes(key))S.misc_expenses.filter(e=>inside(e.date)).forEach(e=>lines.push([e.date,e.description,key==='net'?-e.value:+e.value]));
   lines.sort((x,y)=>x[0].localeCompare(y[0]));
   const total=sum(lines,l=>l[2]);
@@ -371,10 +383,23 @@ function searchCard(){
   const type=Q.month?'month':'date';
   return `<div class="card busca"><h2>Pesquisar um item</h2><div class="campos">${tabs('qmode',['Por dia','Por mês'],+Q.month)}<div class="grid"><label>O que pesquisar<select data-q="i">${ITEMS.map(([n],i)=>`<option value="${i}" ${i==Q.i?'selected':''}>${n}</option>`).join('')}</select></label><label>De<input type="${type}" data-q="a" value="${Q.a}"></label><label>Até<input type="${type}" data-q="b" value="${Q.b}"></label></div></div><div id="res">${searchResult()}</div>${btn('printQ','','Imprimir pesquisa','wide')}</div>`;
 }
+const SHOP=['Pneus','Óleos e filtros','Pneus retirados','Freios','Rolamentos','Suspensão','Motor','Histórico geral','Carreta','Cavalinho'];
+const AREA={carreta:'Carreta',cavalinho:'Cavalinho'};
+function freeView(m,area){
+  const list=S.free_services.filter(r=>r.area===area).sort(byNew);
+  m.innerHTML+=btn('free',area,'Novo registro','p wide')+`<p class="print" data-head>Manutenção: ${AREA[area]}. Placa ${esc(S.user.plate)}, ${dt(today())}</p>`
+    +(list.map(r=>`<div class="card" data-pick="${esc(`${dt(r.date)}, ${num(r.km)} km: ${r.description.slice(0,40)}`)}"><h2>${dt(r.date)}, ${num(r.km)} km</h2><p class="free">${esc(r.description)}</p>${btn('delFree',r.id,'Excluir')}</div>`).join('')||'<p class="mut">Nenhum registro.</p>')
+    +btn('print','','Gerar PDF ou imprimir','wide');
+}
+let picks=[];
+function pickDialog(units){
+  picks=units;
+  dialog(`<h2>O que vai no PDF?</h2><p>${btn('pickAll','1','Marcar todos')} ${btn('pickAll','0','Desmarcar todos')}</p>${units.map((u,i)=>`<label class="pick"><input type="checkbox" checked data-i="${i}">${esc(u.dataset.pick)}</label>`).join('')}${btn('pickOk','','Gerar PDF','p wide')}`);
+}
 function openAxle(v){
   const[cat,pos]=v.split(':'),hist=S.axle_services.filter(r=>r.category===cat&&r.position===pos).sort(byNew);
   dialog(`<h2>${CAT[cat]}: ${posName(pos)}</h2><div id="f"></div><h2>Histórico</h2>${hist.map(r=>axleItem(r)+`<p>${btn('delAxle',`${v}:${r.id}`,'Excluir')}</p>`).join('')||'<p class="mut">Nenhum serviço registrado.</p>'}`);
-  form($('#f'),[['date','Data','date'],['km','KM do serviço','number'],['workshop','Nome da oficina'],...(cat==='bearing'?[['type','Serviço','text',['Troca de rolamento','Lubrificação e graxa']]]:[]),['description','Descrição e peças'],...(hist.length?[]:[['prevKm','KM da troca anterior','number']]),['photo','Foto ou comprovante','file']],{date:today(),km:odo()},'Salvar serviço',r=>{
+  form($('#f'),[['date','Data','date'],['km','KM do serviço','number'],['workshop','Nome da oficina'],...(cat==='bearing'?[['type','Serviço','text',['Troca de rolamento','Lubrificação e graxa']]]:[]),['description','Descrição e peças'],...(hist.length?[]:[['prevKm','KM da troca anterior','number']]),['photo','Foto ou comprovante','file']],{date:today(),km:kmAt(pos)},'Salvar serviço',r=>{
     if(!r.date||!r.km||!r.workshop)return toast('Informe a data, o KM e a oficina.');
     const prev=hist[0],from=prev?prev.km:r.prevKm;
     const rec={id:uid(),category:cat,position:pos,positionName:posName(pos),date:r.date,km:r.km,workshop:r.workshop,description:r.description,photo:r.photo,createdAt:new Date().toISOString(),serviceType:cat==='brake'?'troca_lona':cat==='suspension'?'manutencao_mola':r.type==='Troca de rolamento'?'troca_rolamento':'lubrificacao_graxa'};
@@ -387,7 +412,7 @@ function inPeriod(d){
   if(!d)return false;
   return period==='Tudo'||(period==='Semana'?new Date(d+'T12:00')>=Date.now()-7*864e5:period==='Mês'?d.slice(0,7)===today().slice(0,7):period==='Ano'?d.slice(0,4)===today().slice(0,4):d>=range.from&&d<=range.to);
 }
-const periodBar=()=>tabs('period',PER,PER.indexOf(period))+(period==='Data'?`<div class="card"><label>Início<input type="date" data-d="from" value="${range.from}"></label><label>Fim<input type="date" data-d="to" value="${range.to}"></label></div>`:'');
+const periodBar=()=>vehBar()+tabs('period',PER,PER.indexOf(period))+(period==='Data'?`<div class="card"><label>Início<input type="date" data-d="from" value="${range.from}"></label><label>Fim<input type="date" data-d="to" value="${range.to}"></label></div>`:'');
 const leg=km=>({date:today(),company:'',loadingCity:'',destinations:'',value:0,advance:0,advanceMaintenance:0,advanceDiesel:0,balance:0,tollTag:0,weightTons:0,startKm:km});
 
 const V={
@@ -401,7 +426,7 @@ home(){
 },
 trip(){
   if(step===1){legIx=1;step=0}
-  const t=S.trips.find(t=>editId?t.id===editId:t.status==='active')||{id:uid(),driverName:S.user.driverName,plate:S.user.plate,outbound:leg(odo()),inbound:leg(0),expenses:{},status:'active',createdAt:new Date().toISOString()};
+  const t=S.trips.find(t=>editId?t.id===editId:t.status==='active')||{id:uid(),driverName:S.user.driverName,plate:S.user.plate,trailer:S.fleet.car?.plate||'',outbound:leg(odo()),inbound:leg(0),expenses:{},status:'active',createdAt:new Date().toISOString()};
   t.diesel=t.diesel||[];t.miscExpenses=t.miscExpenses||[];
   const commit=()=>{if(!S.trips.includes(t))S.trips.unshift(t);save();render()};
   const touch=()=>{if(!S.trips.includes(t)){if(!freights(t).some(x=>x.company||x.value))return;S.trips.unshift(t)}save()};
@@ -430,10 +455,10 @@ trip(){
     section(c,'Nova despesa',[['category','Categoria','text',['Borracharia','Lavagem','Alimentação','Pedágio','Descarga','Serviços de chapa','Eletricista','Mecânica','Enlonamento','Amarração de carga','Gorjetas','Outros']],['date','Data','date'],['description','Descrição'],['value','Valor (R$)','money']],{category:'Outros',date:today()},'Adicionar despesa',r=>{if(!r.description||!r.value)return toast('Informe a descrição e o valor.');t.miscExpenses.push({...r,id:uid()});commit()});
   }else{
     const x=calc(t);
-    c.innerHTML=row('Fretes bruto',brl(x.freight))+row('Comissão (13%)',brl(x.com))+row('Diesel e Arla',brl(x.diesel))+row('Despesas',brl(x.exp))+row('Resultado líquido',brl(x.net),x.net<0?'bad':'ok');
+    c.innerHTML=row('Fretes bruto',brl(x.freight))+row(`Comissão (${num(x.pct)}%)`,brl(x.com))+row('Diesel e Arla',brl(x.diesel))+row('Despesas',brl(x.exp))+row('Resultado líquido',brl(x.net),x.net<0?'bad':'ok');
     const g=section(c,'Encerramento',[['endDate','Data de chegada','date'],['endKm','KM final','number']],{endDate:t.endDate||today(),endKm:t.endKm},t.status==='completed'?'Salvar alterações':'Finalizar viagem',r=>{
       if(r.endKm<=t.outbound.startKm)return toast(`O KM final deve ser maior que o inicial (${num(t.outbound.startKm)}).`);
-      if(t.status!=='completed'){t.miscExpenses.push(...S.misc_expenses);S.misc_expenses=[]}
+      if(t.status!=='completed'){t.commissionPct=rate();t.miscExpenses.push(...S.misc_expenses);S.misc_expenses=[]}
       Object.assign(t,r,{status:'completed'});
       S.user.truckCurrentKm=Math.max(r.endKm,+S.user.truckCurrentKm||0);editId=null;tab='reports';commit();toast('Viagem finalizada.')});
     g.oninput=()=>{if(t.status==='active'){Object.assign(t,g.read());touch()}};
@@ -442,29 +467,30 @@ trip(){
   c.insertAdjacentHTML('afterend',`<div class="quick">${p?btn('step',order[p-1],'Anterior'):'<span></span>'}${p<3?btn('step',order[p+1],'Próximo passo'):btn('nav','home','Salvar e sair')}</div>`);
 },
 shop(){
-  const m=$('main');m.innerHTML=tabs('sub',['Pneus','Óleos e filtros','Pneus retirados','Freios','Rolamentos','Suspensão','Motor','Histórico geral'],sub);
-  if(sub===0)m.innerHTML+=`<div class="card">${AXLES.map(([n,ps])=>`<div class="mut">${n}</div><div class="axle">${ps.map(p=>{const t=S.tires.find(x=>x.position===p);return btn('tire',p,esc(p.replace(/^(Tração|Truck|C\d) /,''))+(t?`<br>${esc(t.brand)}`:'<br>vazio'),t?'has':'')}).join('')}</div>`).join('')}${btn('print','','Imprimir relatório de pneus')}</div><div class="print"><h2>Pneus ativos, placa ${esc(S.user.plate)}, ${num(odo())} km, ${dt(today())}</h2>${S.tires.map(t=>`<div class="card"><h2>${esc(t.position)}</h2>${tireInfo(t,ran(t))}</div>`).join('')}</div>`;
-  else if(sub===1)m.innerHTML+=FIL.map(x=>{const f=S.filters[x[0]];return `<div class="card">${health(x)}${x[0]!=='battery'&&f.installKm?row('Próxima troca',num(f.installKm+f.threshold)+' km'):''}<p>${btn('oil',x[0],'Registrar troca','p')}</p><details><summary>Histórico</summary>${[{date:f.installDate,km:f.installKm},...f.history].filter(h=>h.date||h.km).map(h=>row(dt(h.date),num(h.km)+' km')).join('')}</details></div>`}).join('');
-  else if(sub===2)m.innerHTML+=S.retired_tires.map(t=>`<details class="card"><summary><b>${esc(t.position)}</b>, ${esc(t.brand)}, ${num(t.totalKmRan)} km</summary>${tireInfo(t,t.totalKmRan,t.retiredAt)}${row('Retirada',`${dt(t.retiredAt)}, ${num(t.removalKm)} km`)}${t.sentToRetread?row('Recapagem','Enviado'):''}</details>`).join('')||'<p>Nenhum pneu retirado.</p>';
+  const m=$('main');m.innerHTML=`<div class="tabs">${[0,1,2,3,4,5,6,8,9,7].map(i=>btn('sub',i,SHOP[i],sub===i?'on':'')).join('')}</div>`+`<p class="mut">Cavalinho ${esc(S.user.plate)}: ${num(odo())} km. ${S.fleet.car?`Carreta ${esc(S.fleet.car.plate)}: ${num(trailerKm())} km.`:''}</p>`;
+  if(sub===0)m.innerHTML+=`<div class="card">${AXLES.map(([n,ps])=>`<div class="mut">${n}</div><div class="axle">${ps.map(p=>{const t=S.tires.find(x=>x.position===p);return btn('tire',p,esc(p.replace(/^(Tração|Truck|C\d) /,''))+(t?`<br>${esc(t.brand)}`:'<br>vazio'),t?'has':'')}).join('')}</div>`).join('')}${btn('print','','Imprimir relatório de pneus')}</div><div class="print"><h2 data-head>Pneus ativos, placa ${esc(S.user.plate)}, ${num(odo())} km, ${dt(today())}</h2>${S.tires.map(t=>`<div class="card" data-pick="${esc(t.position+', '+t.brand)}"><h2>${esc(t.position)}</h2>${tireInfo(t,ran(t))}</div>`).join('')}</div>`;
+  else if(sub===1)m.innerHTML+=FIL.map(x=>{const f=S.filters[x[0]];return `<div class="card" data-pick="${esc(x[1])}">${health(x)}${x[0]!=='battery'&&f.installKm?row('Próxima troca',num(f.installKm+f.threshold)+' km'):''}<p>${btn('oil',x[0],'Registrar troca','p')}</p><details><summary>Histórico</summary>${[{date:f.installDate,km:f.installKm},...f.history].filter(h=>h.date||h.km).map(h=>row(dt(h.date),num(h.km)+' km')).join('')}</details></div>`}).join('')+btn('print','','Gerar PDF ou imprimir','p wide');
+  else if(sub===2)m.innerHTML+=S.retired_tires.length?S.retired_tires.map(retiredCard).join('')+btn('print','','Gerar PDF ou imprimir','p wide'):'<p>Nenhum pneu retirado.</p>';
+  else if(sub>=8)freeView(m,sub===8?'carreta':'cavalinho');
   else if(sub===7)generalView(m);
   else if(sub===6)motorView(m);
   else axleView(m,['brake','bearing','suspension'][sub-3]);
 },
 finance(){
-  const c=S.trips.filter(t=>inPeriod(t.outbound.date)).map(calc),T=k=>sum(c,x=>x[k]);
+  const c=S.trips.filter(t=>byVeh(t)&&inPeriod(t.outbound.date)).map(calc),T=k=>sum(c,x=>x[k]);
   const extra=sum(S.misc_expenses.filter(e=>inPeriod(e.date)),e=>e.value),net=T('net')-extra;
-  $('main').innerHTML=periodBar()+`<div class="card"><p class="print">Becker e Mendonça, placa ${esc(S.user.plate)}, ${dt(today())}</p><span class="mut">Lucro líquido no período</span><div class="big ${net<0?'bad':'ok'}">${brl(net)}</div>${row('Faturamento',brl(T('freight')))}${row('Comissão do motorista (13%)',brl(T('com')))}${row('Diesel e Arla',brl(T('diesel')))}${row('Despesas operacionais',brl(T('exp')+extra))}${row('Custos totais',brl(T('freight')-net))}${row('KM percorrido',num(T('km')))}</div>${btn('print','','Imprimir ou salvar em PDF','p')}`+searchCard();
+  $('main').innerHTML=periodBar()+`<div class="card"><p class="print">Becker e Mendonça, placa ${esc(S.user.plate)}, ${dt(today())}</p><span class="mut">Lucro líquido no período</span><div class="big ${net<0?'bad':'ok'}">${brl(net)}</div>${row('Faturamento',brl(T('freight')))}${row('Comissão do motorista',brl(T('com')))}${row('Diesel e Arla',brl(T('diesel')))}${row('Despesas operacionais',brl(T('exp')+extra))}${row('Custos totais',brl(T('freight')-net))}${row('KM percorrido',num(T('km')))}</div>${btn('print','','Imprimir ou salvar em PDF','p')}`+searchCard();
 },
 reports(){
   const top=tabs('rtab',['Viagens','Consumo'],rtab);
   if(rtab){$('main').innerHTML=top+periodBar()+consumptionView();return}
-  const list=S.trips.filter(t=>period==='Tudo'||inPeriod(t.outbound.date)).sort((a,b)=>b.outbound.date.localeCompare(a.outbound.date));
+  const list=S.trips.filter(t=>byVeh(t)&&(period==='Tudo'||inPeriod(t.outbound.date))).sort((a,b)=>b.outbound.date.localeCompare(a.outbound.date));
   $('main').innerHTML=top+periodBar()+`<p>${btn('print','','Imprimir ou salvar em PDF')}</p>`+(list.map(t=>{
     const c=calc(t),end=t.endDate&&t.status==='completed'?t.endDate:today();
     const way=(n,l)=>`<h2>${n}</h2>${row('Empresa',esc(l.company||'não informada'))}${row('Data',l.company?dt(l.date):'sem data')}${row('Origem',esc(l.loadingCity))}${row('Destino',esc(l.destinations))}${row('Peso',num(l.weightTons)+' kg')}${row('Valor',brl(l.value))}`;
     const ev=S.tires.flatMap(p=>(p.events||[]).filter(e=>e.date>=t.outbound.date&&e.date<=end).map(e=>row(`${esc(p.position)}: ${esc(e.description)}`,dt(e.date)))).join('');
-    return `<details class="card" id="t${esc(t.id)}"><summary><b>${esc(freights(t).map(l=>l.company).filter(Boolean).join(' / ')||'Sem empresa')}</b>, ${dt(t.outbound.date)}, ${t.status==='completed'?'finalizada':'em aberto'}: ${brl(c.freight)}</summary>
-    <p class="print">Motorista: ${esc(t.driverName)}. Placa: ${esc(t.plate)}</p>
+    return `<details class="card" id="t${esc(t.id)}"><summary><b>${esc(freights(t).map(l=>l.company).filter(Boolean).join(' / ')||'Sem empresa')}</b>, ${dt(t.outbound.date)}, ${esc(t.plate)}, ${t.status==='completed'?'finalizada':'em aberto'}: ${brl(c.freight)}</summary>
+    <p class="print">Motorista: ${esc(t.driverName)}. Placa: ${esc(t.plate)}${t.trailer?', carreta '+esc(t.trailer):''}</p>
     <h2>Acerto de contas</h2>${row('Adiantamentos',brl(c.adv))}${row('Diesel pago com o adiantamento',brl(c.diesel-c.billed))}${row('Demais despesas',brl(c.exp))}${row('Saldo em mãos',brl(c.hand),c.hand<0?'bad':'ok')}${c.hand>0?`<p>O motorista deve devolver ou prestar contas de ${brl(c.hand)}.</p>`:''}
     ${c.billed?`<p class="mut">${brl(c.billed)} de diesel em PIX ou nota assinada não são descontados do motorista. Entram só no resultado da empresa.</p>`:''}
     <h2>Abastecimentos por posto (${(t.diesel||[]).length})</h2>${(t.diesel||[]).map(d=>row(`${esc(d.station)}, ${num(d.arrivalKm)} km<br>${num(d.litersDiesel)} L diesel, ${num(d.litersArla)} L Arla<br>Pagamento: ${esc(d.payment||'não informado')}`,brl(d.totalCost))).join('')}
@@ -472,7 +498,7 @@ reports(){
     <h2>Demais despesas</h2>${[...(t.miscExpenses||[]).map(e=>[`${e.category}: ${e.description}`,e.value]),...Object.entries({tireShop:'Borracharia',binding:'Amarração',unloading:'Descarga',tip:'Gorjeta',wash:'Lavagem',cashToll:'Pedágio em dinheiro',othersValue:'Outros'}).map(([k,n])=>[n,t.expenses?.[k]])].filter(x=>+x[1]).map(([n,v])=>row(esc(n),brl(v))).join('')}${row('Total das demais despesas',brl(c.exp))}
     <h2>Consumo por trecho</h2>${segments(t)}<h2>Trechos de frete (${freights(t).length})</h2>${freights(t).map((l,i)=>way(legName(l,i),l)).join('')}
     <h2>Desempenho</h2>${row('KM percorrido',num(c.km))}${row('Média',num(c.liters?c.km/c.liters:0)+' km/L')}${row('Diesel',num(c.liters)+' L')}${row('Arla',num(c.arla)+' L')}
-    <h2>Resultado da empresa</h2>${row('Fretes',brl(c.freight))}${row('Comissão (13%)',brl(c.com))}${row('Diesel e Arla',brl(c.diesel))}${row('Demais despesas',brl(c.exp))}${row('Líquido',brl(c.net),c.net<0?'bad':'ok')}
+    <h2>Resultado da empresa</h2>${row('Fretes',brl(c.freight))}${row(`Comissão (${num(c.pct)}%)`,brl(c.com))}${row('Diesel e Arla',brl(c.diesel))}${row('Demais despesas',brl(c.exp))}${row('Líquido',brl(c.net),c.net<0?'bad':'ok')}
     ${ev?'<h2>Ocorrências de pneus</h2>'+ev:''}<div class="print"><h2>Filtros e óleos hoje</h2>${FIL.map(health).join('')}</div>
     <p>${btn('edit',t.id,'Editar lançamentos')} ${btn('printOne',t.id,'Imprimir esta viagem')}</p></details>`}).join('')||'<p>Nenhuma viagem no período.</p>');
 },
@@ -481,11 +507,15 @@ profile(){
   const others=S.all_users.filter(u=>u.id!==S.user.id);
   if(others.length)m.insertAdjacentHTML('beforeend',`<div class="card"><h2>Outros motoristas neste aparelho</h2>${others.map(u=>row(`${esc(u.driverName)}, ${esc(u.plate)}`,btn('delUser',u.id,'Excluir'))).join('')}</div>`);
   if(session)m.insertAdjacentHTML('beforeend',`<div class="card">${row('Conta',esc(session.user.email))}${row('Banco de dados',SYNC.some(unsent)?'envio pendente':'sincronizado')}</div>`);
-  $('#c').insertAdjacentHTML('afterend','<div class="card" id="cfg"></div>');
-  section($('#cfg'),'Consumo do caminhão',[['tare','Peso vazio do conjunto (kg)','number'],['emptyKml','Média vazio (km/L)','number'],['k','Fator de peso (0,4 a 0,6)','number'],['tol','Tolerância (%)','number']],S.config,'Salvar consumo',r=>{if(!r.tare||!r.emptyKml||!r.k)return toast('Preencha os três valores.');S.config={...r,tol:r.tol||5};save();toast('Consumo salvo.')});
-  section($('#c'),'Motorista e caminhão',[['driverName','Nome do motorista'],['companyName','Empresa'],['plate','Placa'],['truckRegistrationDate','Data do cadastro','date'],['truckInitialKm','KM inicial','number'],['truckCurrentKm','KM atual','number'],['truckPhoto','Foto do caminhão','file']],S.user,'Salvar cadastro',r=>{
+  $('#c').insertAdjacentHTML('afterend','<div class="card" id="tr"></div><div class="card" id="cfg"></div>');
+  fleetCard($('#tr'));
+  section($('#cfg'),'Consumo do caminhão',[['tare','Peso vazio do conjunto (kg)','number'],['emptyKml','Média vazio (km/L)','number'],['k','Fator de peso (0,4 a 0,6)','number'],['tol','Tolerância (%)','number']],S.config,'Salvar consumo',r=>{if(!r.tare||!r.emptyKml||!r.k)return toast('Preencha os três valores.');S.config={...S.config,...r,tol:r.tol||5};save();toast('Consumo salvo.')});
+  section($('#c'),'Motorista e caminhão',[['driverName','Nome do motorista'],['companyName','Empresa'],['plate','Placa'],['truckRegistrationDate','Data do cadastro','date'],['truckInitialKm','KM inicial','number'],['truckCurrentKm','KM atual','number'],['commission','Comissão do motorista (%)','number'],['truckPhoto','Foto do caminhão','file']],{...S.user,commission:rate()},'Salvar cadastro',r=>{
+    const{commission,...data}=r;
+    if(!(commission>0&&commission<100))return toast('Informe a comissão, por exemplo 13.');
     if(!r.driverName||!r.plate)return toast('Informe o nome e a placa.');
-    Object.assign(S.user,r,{plate:r.plate.toUpperCase()});S.all_users=[S.user,...S.all_users.filter(u=>u.id!==S.user.id)];save();render();toast('Cadastro salvo.');upload()});
+    S.config={...S.config,commission};const old=S.user.plate,np=r.plate.toUpperCase();if(old&&old!==np)S.trips.forEach(t=>{if(t.plate===old)t.plate=np});Object.assign(S.user,data,{plate:r.plate.toUpperCase()});S.all_users=[S.user,...S.all_users.filter(u=>u.id!==S.user.id)];save();render();toast('Cadastro salvo.');upload()});
+  $('#c').insertAdjacentHTML('beforeend','<p class="mut">Mudar a placa aqui só corrige o número. Para outro caminhão, use Trocar cavalinho.</p>');
 }};
 
 const NAV={home:'Início',trip:'Frete',shop:'Oficina',finance:'Financeiro',reports:'Relatório',profile:'Cadastro'};
@@ -497,24 +527,91 @@ function render(){
   $('nav').innerHTML=Object.entries(NAV).map(([k,n])=>btn('nav',k,`<svg viewBox="0 0 24 24"><path d="${ICO[k]}"/></svg>${n}`,k===tab?'on':'')).join('');
   $('#plate').textContent=S.user.plate;V[tab]();
 }
+// pneu retirado: total em "Rodados" e, no percurso, o km feito em cada posição
+function retiredCard(t){
+  const path=t.positionHistory?.length?t.positionHistory:[{position:t.position,startKm:t.installationKm,date:t.date}];
+  const end=t.retiredAt||t.removalDate;
+  return `<div class="card" data-pick="${esc(`${t.position}, ${[t.brand,t.tireCode].filter(Boolean).join(' ')}, retirado em ${dt(end)}, ${num(t.totalKmRan)} km`)}"><div class="head"><div><h2>${esc(t.position)}</h2><p>${esc([t.brand,t.tireCode,t.condition].filter(Boolean).join(' • '))}</p></div><div class="row badge"><small>Rodados</small><b>${num(t.totalKmRan)} km</b></div></div>
+  <div class="ends"><div><span class="mut">Entrada na frota</span><b>${dt(t.date)}</b><span class="mut">${num(t.installationKm)} km</span></div><div><span class="mut">Retirada definitiva</span><b>${dt(end)}</b><span class="bad">${num(t.removalKm)} km</span></div></div>
+  <p class="mut">Percurso do pneu (rodízios)</p><div class="path">${path.map(p=>{const to=p.endKm||t.removalKm,spare=/estepe/i.test(p.position);
+    return `<div class="row"><span><b>${esc(p.position)}</b><br>${dt(p.date)}<br><small>${num(p.startKm)} → ${num(to)} km</small></span><b class="km">${spare?'Estepe':num(Math.max(0,to-p.startKm))+' km'}</b></div>`}).join('')}</div>
+  ${row('Tempo de uso',age(t.date,end))}${t.sentToRetread?row('Recapagem','Enviado'):''}${(t.events||[]).map(e=>row(`${dt(e.date)}, ${num(e.km)} km: ${esc(e.description)}`,pic(e.photo))).join('')}${pic(t.photo)}</div>`;
+}
+// Frota: a carreta soma os km que o cavalinho rodar enquanto estiverem acoplados
+const isTr=p=>/^(C\d |Estepe|carreta)/.test(p||'');
+const trailerKm=()=>{const c=S.fleet.car;return c?c.km+Math.max(0,odo()-c.cavAt):odo()};
+const kmAt=p=>isTr(p)?trailerKm():odo();
+const OWN=['tires','retired_tires','axle_services','free_services','engine_parts'];
+const owned=(k,r,tr)=>(k==='free_services'?r.area==='carreta':k==='engine_parts'?false:isTr(r.position))===tr;
+function park(id,tr){const box={};
+  for(const k of OWN){box[k]=S[k].filter(r=>owned(k,r,tr));S[k]=S[k].filter(r=>!owned(k,r,tr))}
+  if(!tr){box.filters=S.filters;S.filters={}}
+  S.garage={...S.garage,[id]:box}}
+function unpark(id){const box=S.garage[id]||{};
+  for(const k of OWN)if(box[k])S[k]=[...box[k],...S[k]];
+  if(box.filters)S.filters=box.filters;
+  delete S.garage[id];defaults()}
+function switchCar(target){
+  const c=S.fleet.car;
+  if(c){S.fleet.parked.push({id:c.id,type:'carreta',plate:c.plate,km:trailerKm()});park(c.id,true)}
+  S.fleet.car=target?{id:target.id,plate:target.plate,km:target.km,cavAt:odo()}:null;
+  if(target){S.fleet.parked=S.fleet.parked.filter(p=>p.id!==target.id);unpark(target.id)}
+  S.fleet.hadCar=true;
+}
+function switchCav(target){
+  const c=S.fleet.car,{tare,emptyKml,k}=S.config;
+  if(c)c.km=trailerKm();
+  S.fleet.parked.push({id:S.fleet.cavId,type:'cavalo',plate:S.user.plate,km:odo(),config:{tare,emptyKml,k}});
+  park(S.fleet.cavId,false);
+  S.fleet.parked=S.fleet.parked.filter(p=>p.id!==target.id);S.fleet.cavId=target.id;
+  Object.assign(S.user,{plate:target.plate,truckCurrentKm:target.km,truckInitialKm:0});
+  S.config={...S.config,...target.config};unpark(target.id);
+  if(c)c.cavAt=odo();
+}
+// primeiro cadastro da carreta: registros antigos dela passam do km do cavalinho para o dela
+function shiftTrailer(off){
+  const m=v=>v?Math.max(0,v-off):v;
+  for(const t of [...S.tires,...S.retired_tires]){
+    const first=t.positionHistory?.[0]?.position||t.position;
+    (t.positionHistory||[]).forEach(p=>{if(isTr(p.position)){p.startKm=m(p.startKm);p.endKm=m(p.endKm)}});
+    if(isTr(first))t.installationKm=m(t.installationKm);
+    if(isTr(t.position)){t.removalKm=m(t.removalKm);(t.events||[]).forEach(e=>e.km=m(e.km))}
+  }
+  [...S.axle_services.filter(r=>isTr(r.position)),...S.free_services.filter(r=>r.area==='carreta')].forEach(r=>r.km=m(r.km));
+}
+function fleetCard(el){
+  const f=S.fleet,c=f.car;
+  el.innerHTML='<h2>Meus veículos</h2>'+row('Cavalinho em uso',`${esc(S.user.plate)}, ${num(odo())} km`)+row('Carreta acoplada',c?`${esc(c.plate)}, ${num(trailerKm())} km`:'nenhuma')
+    +`<div class="quick">${btn('swap','cavalo','Trocar cavalinho','p')}${btn('swap','carreta',f.hadCar?'Trocar carreta':'Cadastrar carreta','p')}</div>`
+    +f.parked.map(p=>row(`${p.type==='cavalo'?'Cavalinho':'Carreta'} ${esc(p.plate)}, guardado`,num(p.km)+' km')).join('')
+    +'<p class="mut">A carreta soma os KM rodados pelo cavalinho em que está acoplada. O histórico dos guardados fica em Oficina, Histórico geral.</p>';
+}
+let veh='',hveh='';
+const byVeh=t=>!veh||t.plate===veh;
+function vehBar(){const p=[...new Set(S.trips.map(t=>t.plate).filter(Boolean))];
+  return p.length>1?`<div class="card"><label>Veículo<select data-veh>${['',...p].map(x=>`<option value="${esc(x)}" ${x===veh?'selected':''}>${esc(x||'Todos')}</option>`).join('')}</select></label></div>`:''}
 function openTire(pos){
+  if(isTr(pos)&&S.fleet.hadCar&&!S.fleet.car)return toast('Acople uma carreta no Cadastro.');
   const t=S.tires.find(x=>x.position===pos),d=dialog(`<h2>${esc(pos)}</h2>${t?tireInfo(t,ran(t)):''}<div id="f"></div>`),el=$('#f');
   const finish=()=>{d.close();save();render()};
-  form(el,[['brand','Marca'],['tireCode','Código'],['condition','Estado','text',['novo','usado','recapado novo','recapado usado']],['date','Data da instalação','date'],['installationKm','KM da instalação','number'],['photo','Foto do pneu','file']],t||{date:today(),installationKm:odo()},'Salvar pneu',r=>{
-    if(!r.brand||!r.tireCode)return toast('Informe a marca e o código do pneu.');
+  if(!S.brands.length)S.brands=[...new Set([...S.tires,...S.retired_tires].map(x=>x.brand).filter(Boolean))].map((name,i)=>({id:'b'+i,name}));
+  form(el,[['brand','Marca','saved','brands'],['tireCode','Código (opcional)'],['condition','Estado','text',['novo','usado','recapado novo','recapado usado']],['date','Data da instalação','date'],['installationKm','KM da instalação','number'],['photo','Foto do pneu','file']],t||{date:today(),installationKm:kmAt(pos)},'Salvar pneu',r=>{
+    if(!r.brand)return toast('Informe a marca do pneu.');
+    if(!S.brands.some(b=>b.name.toLowerCase()===r.brand.toLowerCase()))S.brands.push({id:uid(),name:r.brand});
     if(t){if(t.positionHistory?.length===1)Object.assign(t.positionHistory[0],{startKm:r.installationKm,date:r.date});Object.assign(t,r)}
     else S.tires.push({...r,id:uid(),position:pos,events:[],positionHistory:[{position:pos,startKm:r.installationKm,date:r.date}]});
     finish()});
   if(!t)return;
   const hist=()=>t.positionHistory?.length?t.positionHistory:(t.positionHistory=[{position:pos,startKm:t.installationKm,date:t.date}]);
-  section(el,'Nova ocorrência',[['date','Data','date'],['km','KM','number'],['description','Descrição'],['photo','Foto do reparo','file']],{date:today(),km:odo()},'Registrar ocorrência',r=>{
+  section(el,'Nova ocorrência',[['date','Data','date'],['km','KM','number'],['description','Descrição'],['photo','Foto do reparo','file']],{date:today(),km:kmAt(pos)},'Registrar ocorrência',r=>{
     if(!r.description)return toast('Descreva a ocorrência.');(t.events=t.events||[]).push({...r,id:uid()});save();openTire(pos)});
-  section(el,'Rodízio',[['target','Nova posição','text',AXLES.flatMap(a=>a[1]).filter(p=>p!==pos)],['date','Data','date'],['km','KM','number']],{date:today(),km:odo()},'Confirmar rodízio',r=>{
+  section(el,'Rodízio',[['target','Nova posição','text',AXLES.flatMap(a=>a[1]).filter(p=>p!==pos)],['date','Data','date'],['km','KM','number']],{date:today(),km:kmAt(pos)},'Confirmar rodízio',r=>{
     if(r.km<hist().at(-1).startKm)return toast('O KM é menor que o da última posição.');
     const other=S.tires.find(x=>x.position===r.target);
-    const move=(p,to)=>{const h=p.positionHistory?.length?p.positionHistory:(p.positionHistory=[{position:p.position,startKm:p.installationKm,date:p.date}]);h.at(-1).endKm=r.km;h.push({position:to,startKm:r.km,date:r.date});p.position=to};
-    if(other)move(other,pos);move(t,r.target);finish();toast(other?'Os dois pneus trocaram de posição.':'Pneu movido.')});
-  section(el,'Retirar pneu',[['removalDate','Data da retirada','date'],['removalKm','KM da retirada','number'],['retread','Vai para recapagem?','text',['Não','Sim']]],{removalDate:today(),removalKm:odo()},'Confirmar retirada',r=>{
+    const off=kmAt(r.target)-kmAt(pos);
+    const move=(p,to,end,start)=>{const h=p.positionHistory?.length?p.positionHistory:(p.positionHistory=[{position:p.position,startKm:p.installationKm,date:p.date}]);h.at(-1).endKm=end;h.push({position:to,startKm:start,date:r.date});p.position=to};
+    if(other)move(other,pos,r.km+off,r.km);move(t,r.target,r.km,r.km+off);finish();toast(other?'Os dois pneus trocaram de posição.':'Pneu movido.')});
+  section(el,'Retirar pneu',[['removalDate','Data da retirada','date'],['removalKm','KM da retirada','number'],['retread','Vai para recapagem?','text',['Não','Sim']]],{removalDate:today(),removalKm:kmAt(pos)},'Confirmar retirada',r=>{
     const h=hist();if(r.removalKm<h.at(-1).startKm)return toast('O KM é menor que o da última posição.');
     h.at(-1).endKm=r.removalKm;
     S.retired_tires.unshift({...t,removalDate:r.removalDate,removalKm:r.removalKm,retiredAt:r.removalDate,totalKmRan:ran(t,r.removalKm),sentToRetread:r.retread==='Sim'});
@@ -522,6 +619,21 @@ function openTire(pos){
 }
 
 const A={
+  hveh(v){hveh=v;render()},
+  swap(type){
+    if(S.trips.some(t=>t.status==='active'))return toast('Finalize a viagem aberta antes de trocar.');
+    const car=type==='carreta',first=car&&!S.fleet.hadCar,list=S.fleet.parked.filter(p=>p.type===type),t=first&&S.config.trailer||{};
+    dialog(`<h2>${first?'Cadastrar carreta':car?'Trocar carreta':'Trocar cavalinho'}</h2>${first?'<p class="mut">Informe o KM que a carreta tem hoje. Os registros antigos dela na Oficina passam do KM do cavalinho para o KM dela.</p>':''}<div id="f"></div>`);
+    form($('#f'),[...(first?[]:[['pick','Qual vai usar','text',['Novo',...list.map(p=>p.plate),...(car&&S.fleet.car?['Sem carreta']:[])]]]),['plate',first?'Placa da carreta':'Placa (só se for novo)'],['km',first?'KM atual da carreta':'KM atual (vazio mantém)','number']],{plate:t.plate||'',km:t.km||''},'Confirmar',r=>{
+      const isNew=first||r.pick==='Novo',plate=r.plate.toUpperCase(),old=list.find(p=>p.plate===r.pick);
+      if(isNew&&!plate)return toast('Informe a placa.');
+      if(isNew&&[S.user.plate,S.fleet.car?.plate,...S.fleet.parked.map(p=>p.plate)].includes(plate))return toast('Essa placa já está cadastrada.');
+      const target=isNew?{id:uid(),plate,km:r.km}:old?{...old,km:r.km||old.km}:null;
+      if(!car&&!target)return;
+      if(first&&r.km)shiftTrailer(odo()-r.km);
+      car?switchCar(target):switchCav(target);
+      S.all_users=[S.user,...S.all_users.filter(u=>u.id!==S.user.id)];save();upload();A.close();render();toast('Troca feita.')});
+  },
   rtab(v){rtab=+v;period=rtab?'Tudo':'Mês';render()},
   qmode(v){Q.month=v==='1';Q.a=Q.month?today().slice(0,7):today().slice(0,8)+'01';Q.b=Q.month?today().slice(0,7):today();render()},
   printQ(){exportPdf([$('#res')],'Pesquisa financeira')},
@@ -559,10 +671,21 @@ const A={
     form($('#f'),[['date','Data da troca','date'],['km','KM da troca','number'],['threshold',k==='battery'?'Limite (meses)':'Limite (km)','number']],{date:f.installDate||today(),km:f.installKm||odo(),threshold:f.threshold},'Salvar troca',r=>{
       if((f.installDate||f.installKm)&&(f.installKm!==r.km||f.installDate!==r.date))f.history.unshift({date:f.installDate,km:f.installKm});
       Object.assign(f,{installDate:r.date,installKm:r.km,threshold:r.threshold});save();A.close();render()})},
-  print(){const m=$('main'),only=m.querySelector(':scope>.print');
-    exportPdf(only?[only]:[...m.querySelectorAll(':scope>p.mut,:scope>.card:not(.busca),:scope>details')],tab==='shop'?['Pneus','Óleos e filtros','Pneus retirados','Freios','Rolamentos','Suspensão','Motor','Histórico geral'][sub]:NAV[tab])},
+  print(){const m=$('main');
+    if(tab==='shop'){const units=[...m.querySelectorAll('[data-pick]')];return units.length?pickDialog(units):toast('Ainda não há registros para o PDF.')}
+    const only=m.querySelector(':scope>.print');
+    exportPdf(only?[only]:[...m.querySelectorAll(':scope>p.mut,:scope>.card:not(.busca),:scope>details')],NAV[tab])},
+  pickAll(v){document.querySelectorAll('.pick input').forEach(c=>c.checked=v==='1')},
+  pickOk(){const chosen=[...document.querySelectorAll('.pick input:checked')].map(c=>picks[+c.dataset.i]);
+    if(!chosen.length)return toast('Marque pelo menos um item.');
+    exportPdf([...$('main').querySelectorAll('[data-head]'),...chosen],SHOP[sub])},
+  free(area){dialog(`<h2>Manutenção: ${AREA[area]}</h2><div id="f"></div>`);
+    form($('#f'),[['date','Data','date'],['km','Quilometragem','number'],['description','O que foi feito','textarea']],{date:today(),km:area==='carreta'?trailerKm():odo()},'Salvar registro',r=>{
+      if(!r.date||!r.km||!r.description)return toast('Informe a data, o KM e o que foi feito.');
+      S.free_services.unshift({id:uid(),area,...r});save();A.close();render()})},
+  delFree(id,b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar';return}S.free_services=S.free_services.filter(r=>r.id!==id);save();render()},
   printOne(id){exportPdf([document.getElementById('t'+id)],'Relatório da viagem')},
-  backup(){const name=`backup_frota_${today()}.json`,file=new File([JSON.stringify({user:S.user,users:S.all_users,trips:S.trips,expenses:S.misc_expenses,tires:S.tires,retired_tires:S.retired_tires,filters:S.filters,stations:S.stations,companies:S.companies,cities:S.cities,axle_services:S.axle_services,engine_parts:S.engine_parts,config:S.config})],name,{type:'application/json'});
+  backup(){const name=`backup_frota_${today()}.json`,file=new File([JSON.stringify({user:S.user,users:S.all_users,trips:S.trips,expenses:S.misc_expenses,tires:S.tires,retired_tires:S.retired_tires,filters:S.filters,stations:S.stations,companies:S.companies,cities:S.cities,axle_services:S.axle_services,engine_parts:S.engine_parts,fleet:S.fleet,garage:S.garage,brands:S.brands,free_services:S.free_services,config:S.config})],name,{type:'application/json'});
     if(navigator.canShare?.({files:[file]}))return navigator.share({files:[file]}).catch(()=>{});
     const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click()}
 };
@@ -576,6 +699,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)
 document.addEventListener('change',async e=>{
   const i=e.target;
   if(i.dataset.f){flt[i.dataset.f]=i.value;render()}
+  if(i.dataset.veh!==undefined){veh=i.value;render()}
   if(i.dataset.q){Q[i.dataset.q]=i.value;$('#res').innerHTML=searchResult()}
   if(i.dataset.d){range[i.dataset.d]=i.value;render()}
   if(i.id==='imp'&&i.files[0]){
@@ -588,21 +712,23 @@ document.addEventListener('change',async e=>{
 document.addEventListener('input',e=>{const i=e.target;if(i.dataset.money){const n=cents(i.value);i.value=n?brl(n):''}});
 const COLS={driver_name:'driverName',plate:'plate',company_name:'companyName',truck_registration_date:'truckRegistrationDate',truck_initial_km:'truckInitialKm',truck_current_km:'truckCurrentKm',truck_photo:'truckPhoto'};
 async function upload(){
+  M.dirtyProfile=true;keep();
   if(!session)return;
   const row={id:session.user.id,updated_at:new Date().toISOString()};
   for(const k in COLS)row[k]=S.user[COLS[k]]||null;
   const{error}=await sb.from('profiles').upsert(row);
   if(error)toast('Salvo no aparelho, mas não no Supabase: '+error.message);
+  else{M.dirtyProfile=false;keep()}
 }
 async function loadProfile(){
   const{user}=session,meta=user.user_metadata||{};
   ready=false;own(user.id);M.signedIn=true;keep();
   const u={driverName:meta.driver_name||'',plate:meta.plate||'',companyName:meta.company_name||'',...S.all_users.find(x=>x.id===user.id),id:user.id,email:user.email};
   const{data,error}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
-  if(data)for(const k in COLS)if(data[k]!=null)u[COLS[k]]=data[k];
+  if(data&&!M.dirtyProfile)for(const k in COLS)if(data[k]!=null)u[COLS[k]]=data[k];
   S.user=u;S.all_users=[u,...S.all_users.filter(x=>x.id!==u.id&&x.id!=='1')];
   save();tab='home';render();pull();
-  if(!data&&!error)upload(); // primeiro acesso: cria o perfil
+  if((!data&&!error)||M.dirtyProfile)upload(); // primeiro acesso: cria o perfil
 }
 let authTab=0,busy=false,recovering=location.hash.includes('type=recovery');
 const here=()=>location.origin+location.pathname;
@@ -659,7 +785,7 @@ function startAuth(){
   document.head.append(sc);
 }
 // Banco de dados: cada usuário só lê e grava as próprias linhas (ver banco-de-dados.sql)
-const SYNC=['trips','misc_expenses','tires','retired_tires','filters','stations','companies','cities','axle_services','engine_parts','config'];
+const SYNC=['trips','misc_expenses','tires','retired_tires','filters','stations','companies','cities','axle_services','engine_parts','config','brands','free_services','fleet','garage'];
 let M;try{M=JSON.parse(localStorage.getItem('truck_meta'))}catch{}
 M=M||{sent:{},at:{}};
 const hash=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h+':'+t.length};
